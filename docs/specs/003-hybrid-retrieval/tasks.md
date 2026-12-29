@@ -90,19 +90,19 @@ Integration tests need Postgres: `docker compose up -d db` and `TEST_DATABASE_UR
 - Model: sonnet
 - Context: `plan.md#Model loading` `plan.md#CLI and exit codes` `plan.md#Evaluation impact` `docs/adr/0004-retrieval-models.md#Decision` `docs/adr/0004-retrieval-models.md#Consequences`
 
-- [ ] **T12** `offshore-rag models download`
+- [x] **T12** `offshore-rag models download`
   - AC: AC-003-11
   - Files: `src/offshore_rag/cli.py`, `tests/unit/test_cli_models.py`
   - Test first: `tests/unit/test_cli_models.py`, with a stubbed downloader — exit 0 names both models and commits; a download failure exits 1 and names the model; a missing package exits 1 with the install command; the database is not needed
   - Done when: `python -m pytest tests/unit/test_cli_models.py -q` and `python scripts/check.py --fast` green
 
-- [ ] **T13** Local-only test of the real models
+- [x] **T13** Local-only test of the real models
   - AC: AC-003-03, AC-003-11
   - Files: `tests/retrieval/test_real_models.py` (marker `llm`), `pyproject.toml` (pytest leaves out `llm` tests unless they are asked for with `-m llm`)
   - Test first: `tests/retrieval/test_real_models.py` — both models load from local files; dimension 384 and normalized vectors; a text over 512 tokens is `truncated`; a relevant passage scores above an unrelated one in both models
   - Done when: `python -m pytest tests/retrieval -q` green and reporting the `llm` tests as deselected, and `python scripts/check.py --fast` green. The run with `python -m pytest tests/retrieval/test_real_models.py -m llm -q` needs the user's permission to download the packages and models; without it, it is reported as not run
 
-- [ ] **T14** README and ADR status
+- [x] **T14** README and ADR status
   - AC: AC-003-04, AC-003-11
   - Files: `README.md`, `docs/adr/0004-retrieval-models.md`, `docs/adr/0005-hybrid-search-in-postgres.md`
   - Test first: none (documentation); the commands in the README are the ones tested in T07, T11 and T12

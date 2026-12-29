@@ -1,4 +1,4 @@
-"""Command line: `offshore-rag db migrate | build-manifest | ingest | rechunk | chunk-report | embed | search`.
+"""Command line: `offshore-rag db migrate | build-manifest | ingest | rechunk | chunk-report | embed | search | models download`.
 
 Exit codes: 0 ok, 3 finished but something is missing (failed documents, chunks without an embedding), 1 fatal.
 """
@@ -33,6 +33,7 @@ from offshore_rag.ingestion.structural_report import (
 from offshore_rag.logging import configure_logging
 from offshore_rag.retrieval import models
 from offshore_rag.retrieval.embed import EmbedError, run_embed
+from offshore_rag.retrieval.local_models import download_models
 from offshore_rag.retrieval.models import ModelError
 from offshore_rag.retrieval.output import format_json, format_text
 from offshore_rag.retrieval.search import CoverageError, InvalidSearchError, SearchRequest, run_search
@@ -45,6 +46,8 @@ EXIT_PARTIAL = 3
 app = typer.Typer(no_args_is_help=True, add_completion=False, help="Offshore incident corpus tools.")
 db_app = typer.Typer(no_args_is_help=True, help="Database commands.")
 app.add_typer(db_app, name="db")
+models_app = typer.Typer(no_args_is_help=True, help="Commands for the local models.")
+app.add_typer(models_app, name="models")
 
 
 def fatal(message: str) -> typer.Exit:
@@ -71,6 +74,20 @@ def db_migrate() -> None:
         typer.echo("Applied migrations: " + ", ".join(applied))
     else:
         typer.echo("Database is up to date.")
+
+
+@models_app.command("download")
+def models_download_command() -> None:
+    """Download the pinned embedding and reranking models. The only command that fetches model files."""
+    settings = get_settings()
+    configure_logging(settings.log_format)
+    try:
+        download_models()
+    except ModelError as e:
+        raise fatal(str(e)) from e
+    typer.echo("Downloaded the models:")
+    for spec in (models.EMBEDDING_MODEL, models.RERANK_MODEL):
+        typer.echo(f"  - {spec.model} at commit {spec.revision}")
 
 
 @app.command("build-manifest")

@@ -1,9 +1,9 @@
 # ADR-0005: Hybrid search in Postgres: exact vectors, any-word full-text search, rank fusion
 
-- **Status:** proposed
+- **Status:** accepted (2026-12-29, with spec 003)
 - **Date:** 2026-12-29
 - **Originating spec:** 003
-- **Decided by:** pending (Tiago Meilan, when approving the plan of spec 003)
+- **Decided by:** Tiago Meilan
 
 ## Context
 ADR-0001 chose Postgres 16 with pgvector and built-in full-text search. Spec 003 needs three decisions that ADR-0001 left open: how vectors are searched, how a natural-language question becomes a full-text query, and how both rankings are combined. The local corpus has 16,291 chunks in two strategies, and one search reads one strategy (5,517 or 10,774 chunks).

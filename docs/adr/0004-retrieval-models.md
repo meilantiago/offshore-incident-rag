@@ -1,9 +1,9 @@
 # ADR-0004: Local models for retrieval and how they are installed
 
-- **Status:** proposed
+- **Status:** accepted (2026-12-29, with spec 003)
 - **Date:** 2026-12-29
 - **Originating spec:** 003
-- **Decided by:** pending (Tiago Meilan, when approving the plan of spec 003)
+- **Decided by:** Tiago Meilan
 
 ## Context
 Spec 003 needs an embedding model and a reranking model. ADR-0001 already chose local open models through `sentence-transformers`: "a small English embedding model and a cross-encoder". This ADR pins which ones, and how their code and files reach a machine.
