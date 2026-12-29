@@ -110,3 +110,11 @@ Integration tests need Postgres: `docker compose up -d db` and `TEST_DATABASE_UR
 
 ## Verification fixes
 Confirmed findings from `/sdd-verify`, as loose T90+ tasks. Each may carry its own `Context`.
+
+- [x] **T90** The reranker reads its input limit from a property that is not deprecated
+  - AC: AC-003-11
+  - Files: `src/offshore_rag/retrieval/local_models.py`, `tests/unit/test_local_models.py`
+  - Test first: `tests/unit/test_local_models.py` — the stub library offers only `max_seq_length`, as the real one will once the old name is removed
+  - Done when: `python -m pytest tests/unit/test_local_models.py -q` green and `python scripts/check.py --fast` green
+  - Context: `plan.md#Search`
+  - Why: the first run of the real-model test warned that `CrossEncoder.max_length` is deprecated in `sentence-transformers` 6.3 and renamed `max_seq_length`.

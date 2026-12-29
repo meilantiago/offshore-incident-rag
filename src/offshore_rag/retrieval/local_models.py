@@ -128,7 +128,7 @@ class LocalReranker:
         if not passages:
             return []
         with _running(self._spec.model, "reranking"):
-            limit = self._model.max_length or self._model.tokenizer.model_max_length
+            limit = self._model.max_seq_length or self._model.tokenizer.model_max_length
             truncated = [_token_count(self._model.tokenizer, query, p) > limit for p in passages]
             rows = self._model.predict([(query, p) for p in passages], convert_to_numpy=True, show_progress_bar=False)
             scores = [float(x) for x in rows]

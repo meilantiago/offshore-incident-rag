@@ -42,20 +42,19 @@ class Library:
         self.run_error: Exception | None = None
         self.vector: list[float] = [1.0] + [0.0] * (EMBEDDING.dimension - 1)
         self.score = 0.5
-        self.max_length: int | None = LIMIT
+        self.max_seq_length: int | None = LIMIT
 
     def module(self) -> ModuleType:
         library = self
 
         class Model:
             tokenizer = Tokenizer()
-            max_seq_length = LIMIT
 
             def __init__(self, name: str, **kwargs: Any) -> None:
                 if library.load_error is not None:
                     raise library.load_error
                 library.requested.append((name, kwargs))
-                self.max_length = library.max_length
+                self.max_seq_length = library.max_seq_length
 
             def encode(self, texts: Sequence[str], **kwargs: Any) -> list[list[float]]:
                 assert kwargs["normalize_embeddings"] is True
@@ -168,9 +167,9 @@ def test_ac_003_03_query_limit_counts_the_instruction(library: Library) -> None:
     assert embedder.embed_query(" ".join(["w"] * (room + 1))).truncated is True
 
 
-@pytest.mark.parametrize("max_length", [LIMIT, None], ids=["set", "from the tokenizer"])
-def test_reranker_scores_pairs_and_marks_the_truncated_ones(library: Library, max_length: int | None) -> None:
-    library.max_length = max_length
+@pytest.mark.parametrize("max_seq_length", [LIMIT, None], ids=["set", "from the tokenizer"])
+def test_reranker_scores_pairs_and_marks_the_truncated_ones(library: Library, max_seq_length: int | None) -> None:
+    library.max_seq_length = max_seq_length
     reranker = models.load_reranker(RERANKING)
     short, long = " ".join(["w"] * (LIMIT - 3)), " ".join(["w"] * (LIMIT - 2))
 
