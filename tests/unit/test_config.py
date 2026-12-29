@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+from pydantic import ValidationError
 
 from offshore_rag.config import Settings, get_settings
 
@@ -17,6 +18,8 @@ ENV_NAMES = (
     "HTTP_TIMEOUT_SECONDS",
     "CHUNKERS",
     "LOG_FORMAT",
+    "SEARCH_RERANK",
+    "SEARCH_CANDIDATES",
 )
 
 
@@ -72,3 +75,25 @@ def test_database_url_is_rendered_without_password(monkeypatch: pytest.MonkeyPat
 
 def test_describe_database_without_url() -> None:
     assert "DATABASE_URL" in Settings(_env_file=None).describe_database()
+
+
+def test_ac_003_06_search_defaults() -> None:
+    """AC-003-06: reranking is on by default."""
+    s = get_settings()
+    assert s.search_rerank is True
+    assert s.search_candidates == 50
+
+
+def test_ac_003_06_search_overrides_from_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    """AC-003-06: reranking can be switched off in configuration."""
+    monkeypatch.setenv("SEARCH_RERANK", "false")
+    monkeypatch.setenv("SEARCH_CANDIDATES", "7")
+    s = get_settings()
+    assert s.search_rerank is False
+    assert s.search_candidates == 7
+
+
+def test_search_candidates_below_one_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("SEARCH_CANDIDATES", "0")
+    with pytest.raises(ValidationError, match="search_candidates"):
+        get_settings()

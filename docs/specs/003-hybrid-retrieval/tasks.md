@@ -15,19 +15,19 @@ Integration tests need Postgres: `docker compose up -d db` and `TEST_DATABASE_UR
 - Model: sonnet
 - Context: `plan.md#Searchable text` `plan.md#Model loading` `plan.md#Data model` `plan.md#Package layout` `plan.md#Model interfaces` `docs/adr/0004-retrieval-models.md#Decision`
 
-- [ ] **T02** Migration 0003: searchable text, full-text index and embedding tables
+- [x] **T02** Migration 0003: searchable text, full-text index and embedding tables
   - AC: AC-003-01, AC-003-02, AC-003-07
   - Files: `src/offshore_rag/db/migrations/0003_retrieval.sql`, `tests/unit/test_migrate.py`, `tests/unit/test_cli_migrate.py`
   - Test first: `tests/unit/test_migrate.py` — 0003 applies on a clean schema and on one migrated to 0002 with stored chunks, whose `search_vector` is filled; the `vector` extension is in `public` and still exists after the test schema is dropped; `chunk_search_text` adds a real label and leaves out `preamble`, `alert` and `structure_not_recognized`; deleting a chunk deletes its embeddings
   - Done when: `python -m pytest tests/unit/test_migrate.py tests/unit/test_cli_migrate.py -q`, `python -m pytest tests/ingestion -q` and `python scripts/check.py --fast` green
 
-- [ ] **T03** Model specs, interfaces, settings and the optional `models` packages
+- [x] **T03** Model specs, interfaces, settings and the optional `models` packages
   - AC: AC-003-06, AC-003-09, AC-003-11
   - Files: `src/offshore_rag/retrieval/__init__.py`, `src/offshore_rag/retrieval/models.py`, `src/offshore_rag/ingestion/chunking.py` (`available_strategies`), `src/offshore_rag/config.py`, `pyproject.toml`, `.env.example`, `tests/unit/test_config.py`, `tests/unit/test_chunker_plan.py`, `tests/unit/test_retrieval_models.py`
   - Test first: `tests/unit/test_config.py` — defaults and overrides of `SEARCH_RERANK` and `SEARCH_CANDIDATES`, and 0 candidates rejected; `tests/unit/test_chunker_plan.py` — `available_strategies()`; `tests/unit/test_retrieval_models.py` — both models pinned to a full commit hash, and a `ModelError` message with model, stage and reason
   - Done when: `python -m pytest tests/unit/test_config.py tests/unit/test_chunker_plan.py tests/unit/test_retrieval_models.py -q` and `python scripts/check.py --fast` green, in an environment without `sentence-transformers`
 
-- [ ] **T04** `sentence-transformers` implementations and `download_models`
+- [x] **T04** `sentence-transformers` implementations and `download_models`
   - AC: AC-003-03, AC-003-11
   - Files: `src/offshore_rag/retrieval/local_models.py`, `src/offshore_rag/retrieval/models.py` (loaders), `tests/unit/test_local_models.py`
   - Test first: `tests/unit/test_local_models.py`, with a stub `sentence_transformers` in `sys.modules` — pinned revision, local files only and offline variables set before the import; the instruction added to queries and not to passages; `truncated` above the limit and not at it; library errors, a missing package and missing files become a `ModelError`, the last two naming the command that fixes them; wrong dimension and non-finite values rejected; `download_models` asks only for the pinned commits and the needed files
