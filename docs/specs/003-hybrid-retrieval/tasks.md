@@ -126,3 +126,11 @@ Confirmed findings from `/sdd-verify`, as loose T90+ tasks. Each may carry its o
   - Done when: `python -m pytest tests/unit/test_local_models.py tests/retrieval -q` green and `python scripts/check.py --fast` green
   - Context: `plan.md#Search`
   - Why: `_loading` and `_running` map only four exception types, so a truncated `model.safetensors` (`SafetensorError`) or a missing `1_Pooling/config.json` (`TypeError`) ends in a traceback that names neither model nor stage. Without `modules.json` the library silently builds another pipeline: the vector of the same sentence has cosine 0.95 with the right one, and `embed` would store it under the pinned configuration, mixed with correct vectors.
+
+- [ ] **T92** Words joined by a slash or a period are found by lexical search
+  - AC: AC-003-05, AC-003-08
+  - Files: `src/offshore_rag/db/migrations/0003_retrieval.sql`, `src/offshore_rag/retrieval/store.py`, `tests/retrieval/test_search_joined_words.py`, `tests/unit/test_migrate.py`, `tests/unit/test_retrieval_store.py`
+  - Test first: `tests/retrieval/test_search_joined_words.py` — with chunks that hold "galley/diner", "SLIP/TRIP/FALL" and "fell.The", `search` for one of the joined words finds the chunk by lexical search and gives no `no_lexical_match` notice, also when the query itself is joined ("trip/fall"); the text shown is the stored one. `tests/unit/test_migrate.py` — `split_joined_words` leaves "3.5 psi", "5/8", "10/30/2019", "H2S/15MIN" and a final period as they are
+  - Done when: `python -m pytest tests/retrieval tests/unit/test_migrate.py tests/unit/test_retrieval_store.py -q` green and `python scripts/check.py --fast` green
+  - Context: `plan.md#Search` `plan.md#Migration 0003`
+  - Why: Postgres reads "galley/diner" as a file path and "fell.The" as a host, and indexes each as one word. `search "diner"` said that no chunk contains the word while its first two results showed it, and "supervisor" missed 552 chunks. Migration 0003 is edited in place: it has not been merged or applied to the user's corpus.

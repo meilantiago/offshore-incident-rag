@@ -18,6 +18,8 @@ Constraints:
 | Lower bound | 295 | 375 | 444 | 49 (0.9%) |
 | Pessimistic estimate | 385 | 495 | 556 | 357 (6.5%) |
 
+Counted later with the tokenizer of the model, after the decision (2026-12-29): median 325, and 43 chunks (0.8%) over the 512-token limit. The first row was not a true lower bound, because the tokenizer drops the control characters of garbled text. For `structure_aware`, 14 of 10,774 (0.1%).
+
 A few chunks are extreme (over 6,000 punctuation marks, probably dotted lines). Fewer than 0.1% of the `structure_aware` district chunks go over 510 even in the pessimistic estimate.
 
 ## Options considered
@@ -63,7 +65,7 @@ The model names and commits are constants in the code, not settings. Changing on
 
 ## Consequences
 - Installing for real use is two steps: `pip install -e ".[dev,models]"` and `offshore-rag models download` (about 225 MB of weights). Without them, `search` and `embed` stop and say so.
-- Between 1% and 6.5% of `fixed_words` chunks are embedded only in part. `embed` lists them (AC-003-03) and lexical search still covers them whole.
+- About 0.8% of `fixed_words` chunks are embedded only in part. `embed` lists them (AC-003-03) and lexical search still covers them whole.
 - The reranking model also reads a limited input, shared by the query and the chunk. The card does not state the limit. `search` reports how many chunks were cut at this stage instead of hiding it.
 - The benchmark figures above do not predict quality on this corpus. Spec 004 measures it.
 - Revisit if: the real share of cut chunks is near the pessimistic estimate and spec 004 links it to missed results (then option D, or a token cap in the chunker); reranking on a CPU is too slow to use; or queries in Spanish enter the scope.

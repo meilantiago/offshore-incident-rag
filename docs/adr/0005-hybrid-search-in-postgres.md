@@ -19,8 +19,14 @@ ADR-0001 chose Postgres 16 with pgvector and built-in full-text search. Spec 003
 ### Full-text query
 Postgres joins the words of a plain query with AND (`plainto_tsquery`, `websearch_to_tsquery`). A question such as "What caused the crane boom to fail?" would then only match chunks that contain all of its words.
 - A: AND. Precise for two or three keywords, usually empty for a question.
-- **B: OR**, ranked by `ts_rank`. Any shared word is a match, and chunks that share more words rank higher.
+- **B: OR**, ranked by `ts_rank`. Any shared word is a match. Sharing more words and repeating them both raise the rank.
 - C: BM25 through an extension or a separate index. Better ranking, because it weighs rare words more, which Postgres ranking does not do. It needs another database image or a second store, which ADR-0001 rejected.
+
+### Words joined by a slash or a period
+*Added on 2026-12-29, during the verification of spec 003.* The Postgres parser reads "galley/diner" as a file path and "fell.The" as a host name, and indexes each as one word. In the local corpus 62 words of four or more letters could never be found in `fixed_words`, and "supervisor" matched 1,138 chunks instead of 1,690.
+- A: leave it. The notice of AC-003-08 is then false for those words.
+- **B: separate letters joined by "/" or "."**, in the index and in the query. 5 words are still never found, all of them pieces of URLs or codes. Decimals, dates and fractions do not change.
+- C: separate also letters from digits ("H2S/15MIN"). 1 word is still never found, but "H2S" goes from 59 to 600 chunks because of text printed on every form, and half of its 50 lexical candidates change.
 
 ### Combining both rankings
 - **A: reciprocal rank fusion (RRF)**, named in the roadmap. Each chunk scores the sum of 1/(60 + rank) over the lists it is in. It needs no comparable scores.
@@ -29,6 +35,7 @@ Postgres joins the words of a plain query with AND (`plainto_tsquery`, `websearc
 ## Decision
 - **Exact vector search** by cosine distance.
 - **Any-word (OR) full-text search** with the `english` configuration, ranked by `ts_rank` without length normalization, because dividing by length would favour the many very short `structure_aware` chunks.
+- **Letters joined by "/" or "." are separated** for full-text search only, in the index and in the query.
 - **RRF with the constant 60**, a common default, equal weights, and ties broken by chunk id.
 
 ## Consequences

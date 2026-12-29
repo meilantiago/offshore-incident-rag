@@ -41,7 +41,7 @@ A replaced document or a rebuilt chunk set deletes its chunks, and the foreign k
 
 The candidate count is `max(SEARCH_CANDIDATES, limit)`, 50 by default. `found_by` says in which candidate lists a chunk is: a chunk that is 300th in the semantic ranking counts as found by lexical search only.
 
-The any-word query comes from Postgres itself: `replace(plainto_tsquery('english', $1)::text, ' & ', ' | ')::tsquery`. Lexemes never contain spaces, so the replacement only touches operators, and the user's text is always a parameter.
+The any-word query comes from Postgres itself: `replace(plainto_tsquery('english', split_joined_words($1))::text, ' & ', ' | ')::tsquery`. Lexemes never contain spaces, so the replacement only touches operators, and the user's text is always a parameter. `split_joined_words` is applied to the query and to the index alike (ADR-0005).
 
 ### Notices
 Each notice has a code and a sentence. They are printed above the results, and in the `notices` list of the JSON output.
@@ -61,7 +61,8 @@ Each notice has a code and a sentence. They are printed above the results, and i
 - Device: the GPU when PyTorch sees one, otherwise the CPU. Always 32-bit floats: 16-bit is a known source of invalid values on GTX 16xx cards.
 - An input is over the limit when its token count without truncation exceeds the model's maximum length.
 - Every vector is checked for its dimension and for non-finite values before it is stored or used.
-- `ImportError`, `OSError`, `RuntimeError` and `ValueError` from the library become a `ModelError` with the model, the stage and the reason. Missing package or files: the message names the command that fixes it.
+- Any exception of the library while loading or running becomes a `ModelError` with the model, the stage and the reason. Missing package or files: the message names the command that fixes it.
+- After loading, every file of the pinned commit must be on the machine. Without some of them the library builds a different model and does not complain.
 
 ### Output
 - **Text:** the notices, then one block per result (rank, document type, pages, URL, chunk id, strategy, label, `found by`, full text). Standard output is set to UTF-8, because report text has bullets and quotes that the default Windows encoding of a redirected output rejects.
@@ -83,8 +84,13 @@ LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
     END
 $$;
 
+CREATE FUNCTION split_joined_words(body text) RETURNS text
+LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
+    SELECT regexp_replace(body, '(?<=[[:alpha:]])[/.]+(?=[[:alpha:]])', ' ', 'g')
+$$;
+
 ALTER TABLE chunks ADD COLUMN search_vector tsvector
-    GENERATED ALWAYS AS (to_tsvector('english', chunk_search_text(section, text))) STORED;
+    GENERATED ALWAYS AS (to_tsvector('english', split_joined_words(chunk_search_text(section, text)))) STORED;
 CREATE INDEX chunks_search_vector ON chunks USING gin (search_vector);
 
 CREATE TABLE embedding_configs (
@@ -105,6 +111,7 @@ CREATE TABLE chunk_embeddings (
 );
 ```
 - **The `public` schema is named on purpose.** Each integration test runs with a `search_path` that holds only its own schema. Without `WITH SCHEMA public`, the first test would install the extension inside its schema and delete it at the end. Queries therefore use `public.vector` and `OPERATOR(public.<=>)`. Adding `public` to the tests' `search_path` is not an option: `.env.example` points the tests at the same database as the real corpus.
+- `split_joined_words` serves full-text search only. The embedded, reranked, stored and displayed texts do not change, so neither does the text form of the embeddings.
 - The generated column rewrites `chunks` once and fills the full-text index for the stored corpus. `ingest` and `rechunk` keep working, because their `COPY` names its columns.
 - There is no vector index (ADR-0005).
 - `tests/unit/test_migrate.py` lists the migrations by name and is updated with this one.
@@ -195,7 +202,7 @@ Acceptance tests live in `tests/retrieval/`, run the CLI in process and use Post
 | AC-003-05 | integration (Postgres) | `SEARCH_RERANK=false`, `SEARCH_CANDIDATES=3` and more than 3 chunks, so that neither list holds the whole corpus: an identifier-only chunk and a paraphrase-only chunk both returned with their `found_by`; a chunk first in both lists is first |
 | AC-003-06 | integration (Postgres) + unit | reranker double promotes a lower chunk; reranking off gives the fusion order and `rerank_off`; two runs are equal, with tied scores; unit tests of `fuse` |
 | AC-003-07 | integration (Postgres) | term only in the label: found by lexical search and present in the text the embedder received; stored and displayed text without it; the three marker labels are not searchable |
-| AC-003-08 | integration (Postgres) | uncovered topic with no shared word: exit 0, `no_lexical_match`, all results semantic only, no text besides notices and results; `passages_not_answer` also on a normal search |
+| AC-003-08 | integration (Postgres) | a word that chunks hold only joined to another (`galley/diner`, `fell.The`) is found by lexical search, without the `no_lexical_match` notice; uncovered topic with no shared word: exit 0, `no_lexical_match`, all results semantic only, no text besides notices and results; `passages_not_answer` also on a normal search |
 | AC-003-09 | CLI, no database | empty and blank query, limit 0 and -1, unknown strategy: exit 1 with a `DATABASE_URL` on a closed port that must not appear in the message, and loaders that fail if called |
 | AC-003-10 | integration (Postgres) | one case per cause, with its message and fix; partial embeddings: results, counts, exit 3; `embed` for a strategy without chunks |
 | AC-003-11 | integration (Postgres) + unit | each model failing on load and on use: exit 1, model and stage named, no results; missing model files: the message names `models download`; failure in the middle of a build keeps the stored rows and says how many are left; unit: library errors → `ModelError` |
@@ -210,9 +217,10 @@ Before the PR, `embed` and a few searches run with the real models on the local 
 
 ## Risks
 - **Empty form fields in `structure_aware`.** Of 8,631 district chunks rebuilt from the local PDFs, 4,357 have 18 words or fewer, and the most frequent ones are a form heading with no content ("19. LIST THE CONTRIBUTING CAUSE(S) OF ACCIDENT:"). A question about contributing causes may fill the first results with them. The default strategy, `fixed_words`, does not have this problem. See *Open points for the spec*, P2.
-- **Cut chunks.** Between 1% and 6.5% of `fixed_words` chunks exceed 512 tokens (ADR-0004). They are listed, and the real count comes from the run before the PR.
+- **Cut chunks.** 43 of 5,517 `fixed_words` chunks (0.8%) and 14 of 10,774 `structure_aware` chunks (0.1%) exceed 512 tokens, counted with the real model (ADR-0004). They are listed.
 - **Latency on a CPU.** Reranking 50 chunks may take seconds. Every stage is timed, and `SEARCH_CANDIDATES` and `SEARCH_RERANK` reduce the work.
 - **Lexical ranking without word rarity**, and any-word matching that rarely comes back empty (ADR-0005).
+- **Words joined to a number.** `split_joined_words` only separates letters from letters, so in "H2S/15MIN" neither part is found on its own. Separating those too would match "H2S" with text printed on every form (ADR-0005).
 - **Identifiers split by the Postgres parser.** "SS-209" may be read as "ss" and "-209". Whole identifiers in the same form still match, because query and chunk are parsed the same way; other spellings may not.
 - **Doubles hide real model behaviour.** The `llm` test and the local run cover it; CI does not.
 - **Table rewrite.** The migration locks `chunks` while it fills the new column. That is acceptable for a single-user database of this size.
