@@ -38,13 +38,13 @@ Integration tests need Postgres: `docker compose up -d db` and `TEST_DATABASE_UR
 - Model: opus
 - Context: `spec.md#Definitions` `plan.md#Searchable text` `plan.md#Embedding build` `plan.md#Migration 0003` `plan.md#Package layout` `plan.md#Model interfaces` `plan.md#CLI and exit codes`
 
-- [ ] **T05** `RetrievalStore`: embedding configurations, missing chunks and coverage
+- [x] **T05** `RetrievalStore`: embedding configurations, missing chunks and coverage
   - AC: AC-003-01, AC-003-02, AC-003-03, AC-003-10
   - Files: `src/offshore_rag/retrieval/store.py`, `tests/unit/test_retrieval_store.py`
   - Test first: `tests/unit/test_retrieval_store.py` (integration) — get or create a configuration; missing chunks per strategy and configuration, shortest first, with their searchable text; saving the same batch twice stores it once; coverage counts for an empty corpus, a strategy without chunks, no embeddings, another configuration only, partial and complete; truncated chunks with URL and ordinal; documents without chunks of a strategy
   - Done when: `python -m pytest tests/unit/test_retrieval_store.py -q` and `python scripts/check.py --fast` green
 
-- [ ] **T06** `run_embed` and its summary
+- [x] **T06** `run_embed` and its summary
   - AC: AC-003-01, AC-003-02, AC-003-03, AC-003-11
   - Files: `src/offshore_rag/retrieval/embed.py`, `tests/unit/test_embed_unit.py`
   - Test first: `tests/unit/test_embed_unit.py` (integration) — batches of 32, each in its own transaction; the model is not loaded when nothing is missing; a failure in the third batch keeps the first two and reports the chunks left; the summary comes from the database

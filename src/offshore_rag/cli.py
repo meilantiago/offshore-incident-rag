@@ -1,4 +1,4 @@
-"""Command line: `offshore-rag db migrate | build-manifest | ingest | rechunk | chunk-report`.
+"""Command line: `offshore-rag db migrate | build-manifest | ingest | rechunk | chunk-report | embed`.
 
 Exit codes: 0 ok, 3 finished with failed documents, 1 fatal.
 """
@@ -16,7 +16,7 @@ from offshore_rag.config import Settings, get_settings
 from offshore_rag.db.connection import DatabaseUnavailable, connect
 from offshore_rag.db.migrate import migrate, pending_migrations
 from offshore_rag.ingestion.build import ManifestBuildError, build_manifest
-from offshore_rag.ingestion.chunking import ChunkerConfigError, ChunkerPlan
+from offshore_rag.ingestion.chunking import ChunkerConfigError, ChunkerPlan, available_strategies
 from offshore_rag.ingestion.http import FetchError, PoliteClient
 from offshore_rag.ingestion.manifest import ManifestError, load_manifest, write_manifest
 from offshore_rag.ingestion.pipeline import run_ingest
@@ -30,6 +30,9 @@ from offshore_rag.ingestion.structural_report import (
     write_structural_report,
 )
 from offshore_rag.logging import configure_logging
+from offshore_rag.retrieval import models
+from offshore_rag.retrieval.embed import EmbedError, run_embed
+from offshore_rag.retrieval.store import RetrievalStore
 
 EXIT_OK = 0
 EXIT_FATAL = 1
@@ -190,3 +193,30 @@ def chunk_report_command(
     typer.echo(format_structural_summary(report))
     typer.echo(f"Report: {path}")
     raise typer.Exit(EXIT_PARTIAL if report.stale_chunk_sets else EXIT_OK)
+
+
+@app.command("embed")
+def embed_command(
+    strategy: Annotated[
+        list[str] | None,
+        typer.Option("--strategy", help="Strategy to embed (repeatable). Default: every strategy in the database."),
+    ] = None,
+) -> None:
+    """Build the missing embeddings of the stored chunks with the local model and print a summary."""
+    settings = get_settings()
+    configure_logging(settings.log_format)
+    unknown = [s for s in strategy or [] if s not in available_strategies()]
+    if unknown:
+        raise fatal(
+            f"unknown strategy {', '.join(unknown)} (available strategies: {', '.join(available_strategies())})"
+        )
+    with _migrated_database(settings) as conn:
+        try:
+            summary = run_embed(RetrievalStore(conn), strategy or None, models.load_embedder)
+        except (NoChunksError, EmbedError) as e:
+            raise fatal(str(e)) from e
+        except psycopg.Error as e:
+            raise fatal(
+                f"database error during embed ({settings.describe_database()}): {' '.join(str(e).split())}"
+            ) from e
+    typer.echo(summary.format())
