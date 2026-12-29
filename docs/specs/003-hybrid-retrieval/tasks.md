@@ -4,7 +4,7 @@ Small, ordered tasks grouped in milestones. Each milestone is one invocation of 
 
 Integration tests need Postgres: `docker compose up -d db` and `TEST_DATABASE_URL` set (see `.env.example`). No task before T13 needs the real models or their packages.
 
-- [ ] **T01** Red acceptance tests and model doubles
+- [x] **T01** Red acceptance tests and model doubles
   - AC: AC-003-01, AC-003-02, AC-003-03, AC-003-04, AC-003-05, AC-003-06, AC-003-07, AC-003-08, AC-003-09, AC-003-10, AC-003-11, AC-003-12
   - Files: `tests/retrieval/__init__.py`, `tests/retrieval/conftest.py`, `tests/retrieval/test_embed_build.py` (AC-003-01, AC-003-02, AC-003-03), `tests/retrieval/test_embed_errors.py` (the embedding build in AC-003-10, AC-003-11, AC-003-12), `tests/retrieval/test_search_results.py` (AC-003-04, AC-003-07, AC-003-08, the query and lexical parts of AC-003-03), `tests/retrieval/test_search_ranking.py` (AC-003-05, AC-003-06), `tests/retrieval/test_search_errors.py` (AC-003-09 and the search part of AC-003-10, AC-003-11, AC-003-12), `tests/support/models.py` (embedder and reranker doubles), `tests/support/retrieval.py` (small corpus inserted directly, CLI helpers)
   - Test first: the tests themselves, written by `test-writer` from the spec, `plan.md#Contracts` and `plan.md#Test strategy`
