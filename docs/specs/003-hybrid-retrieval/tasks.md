@@ -118,3 +118,11 @@ Confirmed findings from `/sdd-verify`, as loose T90+ tasks. Each may carry its o
   - Done when: `python -m pytest tests/unit/test_local_models.py -q` green and `python scripts/check.py --fast` green
   - Context: `plan.md#Search`
   - Why: the first run of the real-model test warned that `CrossEncoder.max_length` is deprecated in `sentence-transformers` 6.3 and renamed `max_seq_length`.
+
+- [x] **T91** A damaged or incomplete model is a clean fatal error, and never a different model
+  - AC: AC-003-11
+  - Files: `src/offshore_rag/retrieval/local_models.py`, `tests/unit/test_local_models.py`, `tests/retrieval/test_real_models.py`
+  - Test first: `tests/unit/test_local_models.py` — (a) an exception of any type (for example `TypeError`, or one of the library's own that derives from `Exception`) while loading or running either model becomes a `ModelError` with the model and the stage; (b) with each file that a pinned model needs missing from the cache in turn, loading that model is a `ModelError` that names the file and `offshore-rag models download`, even though the library loads without complaint
+  - Done when: `python -m pytest tests/unit/test_local_models.py tests/retrieval -q` green and `python scripts/check.py --fast` green
+  - Context: `plan.md#Search`
+  - Why: `_loading` and `_running` map only four exception types, so a truncated `model.safetensors` (`SafetensorError`) or a missing `1_Pooling/config.json` (`TypeError`) ends in a traceback that names neither model nor stage. Without `modules.json` the library silently builds another pipeline: the vector of the same sentence has cosine 0.95 with the right one, and `embed` would store it under the pinned configuration, mixed with correct vectors.

@@ -8,6 +8,10 @@ asked for on a machine without the packages or the files, it fails; it is never 
 from __future__ import annotations
 
 import math
+import shutil
+import tempfile
+from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 
@@ -68,3 +72,68 @@ def test_ac_003_11_the_reranking_model_puts_the_relevant_passage_first(reranker:
 
     assert relevant.score > unrelated.score
     assert not relevant.truncated and not unrelated.truncated
+
+
+# -- incomplete and damaged files --------------------------------------------------------------------------------
+@pytest.fixture(scope="module")
+def copied_models() -> Iterator[Path]:
+    """A cache folder with a copy of both models, deleted at the end: the real files are never touched."""
+    from huggingface_hub import constants
+
+    with tempfile.TemporaryDirectory() as folder:
+        for spec in (models.EMBEDDING_MODEL, models.RERANK_MODEL):
+            name = f"models--{spec.model.replace('/', '--')}"
+            snapshot = Path(name, "snapshots", spec.revision)
+            shutil.copytree(Path(constants.HF_HUB_CACHE) / snapshot, Path(folder) / snapshot)
+        yield Path(folder)
+
+
+def _load_with(
+    monkeypatch: pytest.MonkeyPatch, cache: Path, stage: str, file: str, content: bytes | None
+) -> models.ModelError:
+    """The error of loading the copied model with one file replaced, or removed when there is no content."""
+    spec = models.EMBEDDING_MODEL if stage == "embedding" else models.RERANK_MODEL
+    path = cache / f"models--{spec.model.replace('/', '--')}" / "snapshots" / spec.revision / file
+    monkeypatch.setenv("SENTENCE_TRANSFORMERS_HOME", str(cache))
+    aside = path.rename(path.with_name(f"{path.name}.aside"))
+    try:
+        if content is not None:
+            path.write_bytes(content)
+        with pytest.raises(models.ModelError) as e:
+            if stage == "embedding":
+                models.load_embedder(models.EMBEDDING_MODEL)
+            else:
+                models.load_reranker(models.RERANK_MODEL)
+    finally:
+        aside.replace(path)
+    assert e.value.stage == stage and spec.model in str(e.value)
+    return e.value
+
+
+@pytest.mark.parametrize(
+    ("stage", "file"),
+    [
+        ("embedding", "modules.json"),  # the library builds another pipeline without a word
+        ("embedding", "1_Pooling/config.json"),
+        ("embedding", "sentence_bert_config.json"),
+        ("reranking", "tokenizer.json"),
+        ("reranking", "model.safetensors"),
+    ],
+)
+def test_ac_003_11_a_model_with_a_missing_file_is_not_used(
+    monkeypatch: pytest.MonkeyPatch, copied_models: Path, stage: str, file: str
+) -> None:
+    """AC-003-11: the error names the file and the download, whatever the library makes of its absence."""
+    error = _load_with(monkeypatch, copied_models, stage, file, content=None)
+
+    assert f"missing on this machine: {file}, run `offshore-rag models download`" in str(error)
+
+
+@pytest.mark.parametrize("stage", ["embedding", "reranking"])
+def test_ac_003_11_truncated_weights_name_the_folder_to_delete(
+    monkeypatch: pytest.MonkeyPatch, copied_models: Path, stage: str
+) -> None:
+    """AC-003-11: the weights file exists, so the download alone would not replace it."""
+    error = _load_with(monkeypatch, copied_models, stage, "model.safetensors", content=b"\x00" * 100)
+
+    assert f"delete the folder {copied_models}" in str(error) and "`offshore-rag models download`" in str(error)

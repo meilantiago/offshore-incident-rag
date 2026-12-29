@@ -3,6 +3,9 @@
 This is the only module that imports the model libraries, inside its functions, so that everything else works without
 the optional `models` group. Loading never goes online: chunks and queries stay on the machine, and a model whose
 files are missing is an error. `download_models` is the one exception.
+
+The libraries raise errors of many unrelated types, some derived directly from `Exception`, so loading and running
+turn any of them into a `ModelError` that names its type and keeps it as the cause.
 """
 
 from __future__ import annotations
@@ -11,6 +14,7 @@ import math
 import os
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -25,48 +29,61 @@ from offshore_rag.retrieval.models import (
     Stage,
 )
 
+_Spec = EmbeddingModelSpec | RerankModelSpec
+
 _INSTALL = 'a package of the models group is not installed, run `pip install -e ".[models]"`'
-_DOWNLOAD = "the model files are not on this machine or cannot be read, run `offshore-rag models download`"
-# Weights, tokenizer and configuration of the two repositories; a file that one of them lacks is ignored.
-_MODEL_FILES = (
+_RUN_DOWNLOAD = "run `offshore-rag models download`"
+_UNREADABLE = f"the model files are not on this machine or cannot be read, {_RUN_DOWNLOAD}"
+# Every file that each pinned commit needs: what is downloaded, and what must be there for a model to be used.
+_TOKENIZER_FILES = ("special_tokens_map.json", "tokenizer.json", "tokenizer_config.json", "vocab.txt")
+_EMBEDDING_FILES = (
     "1_Pooling/config.json",
     "config.json",
     "config_sentence_transformers.json",
     "model.safetensors",
     "modules.json",
     "sentence_bert_config.json",
-    "special_tokens_map.json",
-    "tokenizer.json",
-    "tokenizer_config.json",
-    "vocab.txt",
+    *_TOKENIZER_FILES,
 )
+_RERANK_FILES = ("config.json", "model.safetensors", *_TOKENIZER_FILES)
 
 
 def _reason(prefix: str, error: Exception) -> str:
     return f"{prefix} ({type(error).__name__}: {' '.join(str(error).split())})"
 
 
-@contextmanager
-def _loading(model: str, stage: Stage) -> Iterator[None]:
-    try:
-        yield
-    except ImportError as e:
-        raise ModelError(model=model, stage=stage, reason=_reason(_INSTALL, e)) from e
-    except OSError as e:
-        raise ModelError(model=model, stage=stage, reason=_reason(_DOWNLOAD, e)) from e
-    except (RuntimeError, ValueError) as e:
-        raise ModelError(model=model, stage=stage, reason=_reason("it could not be loaded", e)) from e
+def _cache_dir() -> str | None:
+    """Where `sentence-transformers` reads the models; None is the default folder of `huggingface_hub`."""
+    return os.environ.get("SENTENCE_TRANSFORMERS_HOME")
+
+
+def _cached_files(spec: _Spec, files: Sequence[str]) -> dict[str, Path]:
+    """Those of the given files of the pinned commit that are on this machine."""
+    from huggingface_hub import try_to_load_from_cache
+
+    found = {f: try_to_load_from_cache(spec.model, f, cache_dir=_cache_dir(), revision=spec.revision) for f in files}
+    # Not a path when the file is not there: None, or a marker that the repository does not have it.
+    return {f: Path(path) for f, path in found.items() if isinstance(path, str)}
+
+
+def _missing_files(files: Sequence[str], cached: dict[str, Path]) -> str | None:
+    """The error for the files that are not on this machine; None when they all are."""
+    missing = [f for f in files if f not in cached]
+    if not missing:
+        return None
+    which = f"model files are missing on this machine: {', '.join(missing)}"
+    return f"{which if cached else 'the model files are not on this machine'}, {_RUN_DOWNLOAD}"
 
 
 @contextmanager
 def _running(model: str, stage: Stage) -> Iterator[None]:
     try:
         yield
-    except (ImportError, OSError, RuntimeError, ValueError) as e:
+    except Exception as e:
         raise ModelError(model=model, stage=stage, reason=_reason("it failed while running", e)) from e
 
 
-def _load(class_name: str, model: str, revision: str) -> Any:
+def _library_model(class_name: str, spec: _Spec) -> Any:
     """A model of the given `sentence_transformers` class, from local files, on the GPU when there is one."""
     os.environ["HF_HUB_OFFLINE"] = "1"  # read by the library when it is imported
     os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
@@ -74,13 +91,40 @@ def _load(class_name: str, model: str, revision: str) -> Any:
     import torch
 
     return getattr(sentence_transformers, class_name)(
-        model,
-        revision=revision,
+        spec.model,
+        revision=spec.revision,
         local_files_only=True,
         device="cuda" if torch.cuda.is_available() else "cpu",
         # Never 16 bits: a known source of invalid values on GTX 16xx cards.
         model_kwargs={"torch_dtype": torch.float32},
     )
+
+
+def _load_failure(spec: _Spec, files: Sequence[str]) -> str:
+    """What to do about a model that the library could not load."""
+    try:
+        cached = _cached_files(spec, files)
+    except (ImportError, OSError):  # the caller reports the error of the library, which came first
+        return _UNREADABLE
+    if missing := _missing_files(files, cached):
+        return missing
+    # The download skips a file that exists, whatever is in it, so the damaged one has to go first.
+    folder = cached["config.json"].parents[2]  # <folder of the model>/snapshots/<commit>/config.json
+    return f"it could not be loaded; if its files are damaged, delete the folder {folder} and {_RUN_DOWNLOAD}"
+
+
+def _load(class_name: str, spec: _Spec, stage: Stage, files: Sequence[str]) -> Any:
+    try:
+        model = _library_model(class_name, spec)
+        # Without some of the files the library builds a different model and does not complain.
+        missing = _missing_files(files, _cached_files(spec, files))
+    except ImportError as e:
+        raise ModelError(model=spec.model, stage=stage, reason=_reason(_INSTALL, e)) from e
+    except Exception as e:
+        raise ModelError(model=spec.model, stage=stage, reason=_reason(_load_failure(spec, files), e)) from e
+    if missing:
+        raise ModelError(model=spec.model, stage=stage, reason=missing)
+    return model
 
 
 def _token_count(tokenizer: Any, text: str, pair: str | None = None) -> int:
@@ -90,8 +134,7 @@ def _token_count(tokenizer: Any, text: str, pair: str | None = None) -> int:
 class LocalEmbedder:
     def __init__(self, spec: EmbeddingModelSpec) -> None:
         self._spec = spec
-        with _loading(spec.model, "embedding"):
-            self._model = _load("SentenceTransformer", spec.model, spec.revision)
+        self._model = _load("SentenceTransformer", spec, "embedding", _EMBEDDING_FILES)
 
     def embed_passages(self, texts: Sequence[str]) -> list[Embedded]:
         return self._embed(list(texts))
@@ -121,8 +164,7 @@ class LocalEmbedder:
 class LocalReranker:
     def __init__(self, spec: RerankModelSpec) -> None:
         self._spec = spec
-        with _loading(spec.model, "reranking"):
-            self._model = _load("CrossEncoder", spec.model, spec.revision)
+        self._model = _load("CrossEncoder", spec, "reranking", _RERANK_FILES)
 
     def score(self, query: str, passages: Sequence[str]) -> list[RerankScore]:
         if not passages:
@@ -141,15 +183,15 @@ def download_models() -> None:
     """Fetch the files of the two pinned commits. The only function here that goes online."""
     os.environ["HF_HUB_OFFLINE"] = "0"
     os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
-    wanted: tuple[tuple[EmbeddingModelSpec | RerankModelSpec, Stage], ...] = (
-        (models.EMBEDDING_MODEL, "embedding"),
-        (models.RERANK_MODEL, "reranking"),
+    wanted: tuple[tuple[_Spec, Stage, Sequence[str]], ...] = (
+        (models.EMBEDDING_MODEL, "embedding", _EMBEDDING_FILES),
+        (models.RERANK_MODEL, "reranking", _RERANK_FILES),
     )
-    for spec, stage in wanted:
+    for spec, stage, files in wanted:
         try:
             from huggingface_hub import snapshot_download
 
-            snapshot_download(spec.model, revision=spec.revision, allow_patterns=list(_MODEL_FILES))
+            snapshot_download(spec.model, revision=spec.revision, allow_patterns=list(files), cache_dir=_cache_dir())
         except ImportError as e:
             raise ModelError(model=spec.model, stage=stage, reason=_reason(_INSTALL, e)) from e
         except (OSError, RuntimeError, ValueError, httpx.HTTPError) as e:

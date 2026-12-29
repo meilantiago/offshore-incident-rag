@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import os
 import sys
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from importlib.abc import Loader, MetaPathFinder
 from importlib.machinery import ModuleSpec
+from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from typing import Any
 
@@ -19,6 +20,20 @@ from offshore_rag.retrieval.local_models import download_models
 EMBEDDING = models.EMBEDDING_MODEL
 RERANKING = models.RERANK_MODEL
 LIMIT = 20  # tokens; the stub tokenizer makes one per word, plus two
+# What the two pinned commits need, written out so that a file dropped from the code is noticed.
+_TOKENIZER_FILES = ("special_tokens_map.json", "tokenizer.json", "tokenizer_config.json", "vocab.txt")
+FILES = {
+    "embedding": (
+        "1_Pooling/config.json",
+        "config.json",
+        "config_sentence_transformers.json",
+        "model.safetensors",
+        "modules.json",
+        "sentence_bert_config.json",
+        *_TOKENIZER_FILES,
+    ),
+    "reranking": ("config.json", "model.safetensors", *_TOKENIZER_FILES),
+}
 
 
 class Tokenizer:
@@ -43,6 +58,24 @@ class Library:
         self.vector: list[float] = [1.0] + [0.0] * (EMBEDDING.dimension - 1)
         self.score = 0.5
         self.max_seq_length: int | None = LIMIT
+        self.missing: set[str] = set()  # files that are not in the local cache
+        self.cache_dirs: set[str | None] = set()  # where the files were looked up
+
+    def hub(self, cache: Path) -> ModuleType:
+        """A stand-in for `huggingface_hub`, whose cache holds every file of the pinned commits but `missing`."""
+        revisions = {EMBEDDING.model: EMBEDDING.revision, RERANKING.model: RERANKING.revision}
+
+        def try_to_load_from_cache(
+            repo_id: str, filename: str, cache_dir: str | None = None, revision: str | None = None
+        ) -> str | None:
+            assert revision == revisions[repo_id]
+            self.cache_dirs.add(cache_dir)
+            folder = cache / f"models--{repo_id.replace('/', '--')}"
+            return None if filename in self.missing else str(folder / "snapshots" / revision / filename)
+
+        hub: Any = ModuleType("huggingface_hub")
+        hub.try_to_load_from_cache = try_to_load_from_cache
+        return hub
 
     def module(self) -> ModuleType:
         library = self
@@ -100,17 +133,18 @@ def _torch(*, gpu: bool) -> ModuleType:
 
 @pytest.fixture(autouse=True)
 def environment(monkeypatch: pytest.MonkeyPatch) -> None:
-    for name in ("HF_HUB_OFFLINE", "HF_HUB_DISABLE_TELEMETRY"):
+    for name in ("HF_HUB_OFFLINE", "HF_HUB_DISABLE_TELEMETRY", "SENTENCE_TRANSFORMERS_HOME"):
         monkeypatch.setenv(name, "")  # restored after the test, whatever the code under test sets
         monkeypatch.delenv(name)
 
 
 @pytest.fixture
-def library(monkeypatch: pytest.MonkeyPatch) -> Library:
+def library(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[Library]:
     stub = Library()
     monkeypatch.delitem(sys.modules, "sentence_transformers", raising=False)
     monkeypatch.setattr(sys, "meta_path", [_Importer(stub), *sys.meta_path])
     monkeypatch.setitem(sys.modules, "torch", _torch(gpu=False))
+    monkeypatch.setitem(sys.modules, "huggingface_hub", stub.hub(tmp_path))
     yield stub
     sys.modules.pop("sentence_transformers", None)
 
@@ -198,7 +232,13 @@ def _assert_error(error: models.ModelError, stage: str, reason: str) -> None:
 
 
 STAGES = ("embedding", "reranking")
-ERRORS = (ImportError, OSError, RuntimeError, ValueError)
+
+
+class LibraryError(Exception):
+    """Like `SafetensorError`: an error of the library's own, derived from nothing more specific."""
+
+
+ERRORS = (ImportError, OSError, RuntimeError, ValueError, TypeError, LibraryError)
 
 
 @pytest.mark.parametrize("stage", STAGES)
@@ -212,7 +252,8 @@ def test_ac_003_11_library_errors_on_load_become_model_errors(
     with pytest.raises(models.ModelError) as e:
         _load(stage)
 
-    _assert_error(e.value, stage, "boom")
+    _assert_error(e.value, stage, f"{error.__name__}: boom")
+    assert e.value.__cause__ is library.load_error
 
 
 @pytest.mark.parametrize("stage", STAGES)
@@ -227,7 +268,8 @@ def test_ac_003_11_library_errors_while_running_become_model_errors(
     with pytest.raises(models.ModelError) as e:
         _run(stage, model)
 
-    _assert_error(e.value, stage, "out of memory")
+    _assert_error(e.value, stage, f"{error.__name__}: out of memory")
+    assert e.value.__cause__ is library.run_error
 
 
 @pytest.mark.parametrize("stage", STAGES)
@@ -239,8 +281,86 @@ def test_ac_003_11_missing_files_name_the_download_command(library: Library, sta
         _load(stage)
 
 
+@pytest.mark.parametrize("load_error", [None, TypeError("boom")], ids=["loads", "fails"])
+@pytest.mark.parametrize(("stage", "file"), [(stage, file) for stage in STAGES for file in FILES[stage]])
+def test_ac_003_11_each_missing_file_is_named_even_if_the_library_loads_without_it(
+    library: Library, stage: str, file: str, load_error: Exception | None
+) -> None:
+    """AC-003-11: without some files the library builds another model and does not complain."""
+    library.missing = {file}
+    library.load_error = load_error
+
+    with pytest.raises(models.ModelError) as e:
+        _load(stage)
+
+    _assert_error(e.value, stage, "`offshore-rag models download`")
+    assert [f for f in FILES[stage] if f in str(e.value).replace(",", "").split()] == [file]
+    assert e.value.__cause__ is load_error
+
+
 @pytest.mark.parametrize("stage", STAGES)
-@pytest.mark.parametrize("package", ["sentence_transformers", "torch"])
+def test_ac_003_11_a_model_that_was_never_downloaded_is_a_short_error(library: Library, stage: str) -> None:
+    """AC-003-11: no list of files when all of them are missing."""
+    library.missing = set(FILES[stage])
+    library.load_error = OSError("not in the local cache")
+
+    with pytest.raises(models.ModelError) as e:
+        _load(stage)
+
+    _assert_error(e.value, stage, "`offshore-rag models download`")
+    assert "vocab.txt" not in str(e.value)
+
+
+@pytest.mark.parametrize("stage", STAGES)
+def test_ac_003_11_a_damaged_model_names_the_folder_to_delete(library: Library, tmp_path: Path, stage: str) -> None:
+    """AC-003-11: the download skips a file that exists, so running it again would not repair a truncated one."""
+    library.load_error = LibraryError("incomplete metadata")
+
+    with pytest.raises(models.ModelError) as e:
+        _load(stage)
+
+    model = EMBEDDING.model if stage == "embedding" else RERANKING.model
+    folder = tmp_path / f"models--{model.replace('/', '--')}"
+    _assert_error(e.value, stage, f"delete the folder {folder} and run `offshore-rag models download`")
+
+
+@pytest.mark.parametrize("stage", STAGES)
+def test_ac_003_11_files_that_cannot_be_looked_up_do_not_hide_the_library_error(
+    monkeypatch: pytest.MonkeyPatch, library: Library, stage: str
+) -> None:
+    """AC-003-11: the first error is the one that is reported."""
+
+    def unreadable(*args: object, **kwargs: object) -> None:
+        raise PermissionError("access denied")
+
+    monkeypatch.setattr(sys.modules["huggingface_hub"], "try_to_load_from_cache", unreadable)
+    library.load_error = TypeError("boom")
+
+    with pytest.raises(models.ModelError, match="offshore-rag models download") as e:
+        _load(stage)
+
+    _assert_error(e.value, stage, "TypeError: boom")
+
+
+@pytest.mark.parametrize("home", [None, "elsewhere"])
+def test_files_are_looked_up_and_downloaded_where_the_library_reads_them(
+    monkeypatch: pytest.MonkeyPatch, library: Library, home: str | None
+) -> None:
+    """`sentence-transformers` has its own variable for the cache folder, which `huggingface_hub` does not know."""
+    if home is not None:
+        monkeypatch.setenv("SENTENCE_TRANSFORMERS_HOME", home)
+
+    for stage in STAGES:
+        _load(stage)
+    requested = _hub(monkeypatch)
+    download_models()
+
+    assert library.cache_dirs == {home}
+    assert [kwargs["cache_dir"] for _, kwargs in requested] == [home, home]
+
+
+@pytest.mark.parametrize("stage", STAGES)
+@pytest.mark.parametrize("package", ["sentence_transformers", "torch", "huggingface_hub"])
 def test_ac_003_11_missing_package_names_the_install_command(
     monkeypatch: pytest.MonkeyPatch, library: Library, package: str, stage: str
 ) -> None:
@@ -306,11 +426,8 @@ def test_download_models_asks_only_for_the_pinned_commits_and_the_needed_files(
         (EMBEDDING.model, EMBEDDING.revision),
         (RERANKING.model, RERANKING.revision),
     ]
-    for _, kwargs in requested:
-        assert kwargs["offline"] == "0"
-        files = kwargs["allow_patterns"]
-        assert {"config.json", "model.safetensors", "tokenizer.json", "vocab.txt"} <= set(files)
-        assert not any("*" in f or f.endswith((".bin", ".onnx", ".h5", ".msgpack")) for f in files)
+    assert [sorted(kwargs["allow_patterns"]) for _, kwargs in requested] == [sorted(FILES[s]) for s in STAGES]
+    assert all(kwargs["offline"] == "0" for _, kwargs in requested)
 
 
 @pytest.mark.parametrize(
