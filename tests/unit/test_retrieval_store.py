@@ -1,4 +1,5 @@
-"""`RetrievalStore`: embedding configurations, missing chunks, coverage and what the summary lists (spec 003 T05)."""
+"""`RetrievalStore`: embedding configurations, missing chunks, coverage and what the summary lists (spec 003 T05); the
+lexical and semantic rankings and the chunks of a result (T08)."""
 
 from __future__ import annotations
 
@@ -8,7 +9,14 @@ from dataclasses import replace
 import psycopg
 import pytest
 
-from offshore_rag.retrieval.store import ChunkRef, Coverage, EmbeddingConfig, NewEmbedding, RetrievalStore
+from offshore_rag.retrieval.store import (
+    ChunkRef,
+    Coverage,
+    EmbeddingConfig,
+    NewEmbedding,
+    RetrievalStore,
+    StoredChunk,
+)
 from tests.conftest import PgSchema, migrate_schema
 from tests.support.models import ModelDoubles
 from tests.support.retrieval import RetrievalEnv, Seed, doc_url
@@ -160,3 +168,137 @@ def test_ac_003_01_documents_without_chunks_of_a_strategy(store: RetrievalStore,
 
     assert store.documents_without_chunks(FIXED) == [doc_url("scanned")]
     assert store.documents_without_chunks(STRUCTURE) == [doc_url("fixed-only"), doc_url("scanned")]
+
+
+# -- lexical ranking (T08) ----------------------------------------------------------------------------------------
+def test_ac_003_05_a_chunk_that_shares_one_word_with_the_question_matches(
+    store: RetrievalStore, corpus: RetrievalEnv
+) -> None:
+    """AC-003-05: any word is enough, more shared words rank higher, and a chunk that shares none is absent."""
+    one, none, three, two = corpus.add_document(
+        "a",
+        [
+            "The crane was idle.",
+            "Nothing to see here.",
+            "The crane dropped the load on a worker.",
+            "A crane with a load.",
+        ],
+    )
+
+    ranking = store.lexical_ranking("Why did the crane drop its load on the worker?", FIXED, 10)
+
+    assert ranking == [three, two, one]
+    assert none not in ranking
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "crane & ! | <-> :* ( )",
+        "crane'; DROP TABLE chunks; --",
+        "'crane' \"boom OR",
+        "the of and crane",
+        "crane\\ %s %(x)s $1",
+        "!crane",
+    ],
+)
+def test_operators_quotes_and_stop_words_in_the_query_are_harmless(
+    store: RetrievalStore, corpus: RetrievalEnv, query: str
+) -> None:
+    [crane, _] = corpus.add_document("a", ["The crane failed.", "The hose burst."])
+
+    assert store.lexical_ranking(query, FIXED, 10) == [crane]
+
+
+@pytest.mark.parametrize("query", ["the of and", "?!", "volcano"])
+def test_a_query_without_a_known_word_matches_nothing(store: RetrievalStore, corpus: RetrievalEnv, query: str) -> None:
+    corpus.add_document("a", ["The crane of the platform and the hose."])
+
+    assert store.lexical_ranking(query, FIXED, 10) == []
+
+
+def test_ac_003_07_a_term_only_in_the_label_matches(store: RetrievalStore, corpus: RetrievalEnv) -> None:
+    """AC-003-07: the label is searchable, and a marker label is not."""
+    labelled, _ = corpus.add_document("a", [Seed("Poor housekeeping.", "19. CAUSES"), Seed("Deck.", "preamble")])
+
+    assert store.lexical_ranking("cause", FIXED, 10) == [labelled]
+    assert store.lexical_ranking("preamble", FIXED, 10) == []
+
+
+def test_the_lexical_ranking_keeps_to_one_strategy_breaks_ties_by_id_and_is_cut(
+    store: RetrievalStore, corpus: RetrievalEnv
+) -> None:
+    corpus.add_document("a", ["The crane failed."], chunker=STRUCTURE)
+    ids = corpus.add_document("a", ["The crane failed."] * 5)
+    corpus.db.conn.execute("UPDATE chunks SET ordinal = ordinal WHERE id = %s", (ids[0],))  # moves the row
+
+    assert store.lexical_ranking("crane", FIXED, 10) == ids
+    assert store.lexical_ranking("crane", FIXED, 3) == ids[:3]
+
+
+# -- semantic ranking (T08) ---------------------------------------------------------------------------------------
+def _embed_as(store: RetrievalStore, vectors: dict[int, list[float]], config: EmbeddingConfig = CONFIG) -> None:
+    rows = [NewEmbedding(chunk_id, vector, False) for chunk_id, vector in vectors.items()]
+    store.save_embeddings(store.get_or_create_config(config), rows)
+
+
+def test_the_semantic_ranking_is_by_cosine_distance(store: RetrievalStore, corpus: RetrievalEnv) -> None:
+    """The length of a vector does not count: by Euclidean distance or inner product the order would be another."""
+    far, near, middle = corpus.add_document("a", ["one", "two", "three"])
+    _embed_as(store, {far: [0.0, 1.0], near: [0.1, 0.0], middle: [5.0, 5.0]})
+
+    assert store.semantic_ranking([1.0, 0.0], FIXED, CONFIG, 10) == [near, middle, far]
+
+
+def test_the_semantic_ranking_keeps_to_one_strategy_and_configuration(
+    store: RetrievalStore, corpus: RetrievalEnv
+) -> None:
+    current, older, _missing = corpus.add_document("a", ["one", "two", "three"])
+    other_strategy = corpus.add_document("a", ["one"], chunker=STRUCTURE)
+    _embed_as(store, {current: [0.0, 1.0], other_strategy[0]: [1.0, 0.0]})
+    three_dimensions = replace(OTHER, dimension=3)  # vectors of another configuration may not even be comparable
+    _embed_as(store, {older: [1.0, 0.0, 0.0]}, three_dimensions)
+
+    assert store.semantic_ranking([1.0, 0.0], FIXED, CONFIG, 10) == [current]
+    assert store.semantic_ranking([1.0, 0.0], FIXED, replace(CONFIG, model="org/unknown"), 10) == []
+
+
+def test_the_semantic_ranking_breaks_ties_by_id_and_is_cut(store: RetrievalStore, corpus: RetrievalEnv) -> None:
+    ids = corpus.add_document("a", ["same"] * 5)
+    _embed_as(store, {i: [0.6, 0.8] for i in reversed(ids)})
+
+    assert store.semantic_ranking([1.0, 0.0], FIXED, CONFIG, 10) == ids
+    assert store.semantic_ranking([1.0, 0.0], FIXED, CONFIG, 3) == ids[:3]
+
+
+# -- reading the results (T08) ------------------------------------------------------------------------------------
+def test_ac_003_07_chunks_come_in_the_requested_order_with_both_texts(
+    store: RetrievalStore, corpus: RetrievalEnv
+) -> None:
+    """AC-003-07: the text as stored, and apart from it the searchable text with the label."""
+    [plain] = corpus.add_document("a", [Seed("Text  “as”\n stored.", pages=(2, 3))], doc_type="panel_report")
+    [labelled] = corpus.add_document("b", [Seed("Text.", "17. FINDINGS")], chunker=STRUCTURE)
+
+    assert store.chunks([labelled, plain]) == [
+        StoredChunk(
+            labelled, doc_url("b"), "district_report", 1, 1, STRUCTURE, "17. FINDINGS", "Text.", "17. FINDINGS Text."
+        ),
+        StoredChunk(
+            plain, doc_url("a"), "panel_report", 2, 3, FIXED, None, "Text  “as”\n stored.", "Text  “as”\n stored."
+        ),
+    ]
+    assert store.chunks([]) == []
+
+
+def test_a_snapshot_does_not_see_what_another_connection_changes(store: RetrievalStore, corpus: RetrievalEnv) -> None:
+    """An `ingest` in the middle of a search cannot mix old and new chunks in one result."""
+    [old] = corpus.add_document("a", ["The crane failed."])
+
+    with store.snapshot():
+        assert store.coverage(FIXED, CONFIG).chunks == 1
+        corpus.db.conn.execute("DELETE FROM chunks")
+        corpus.add_document("a", ["The crane was repaired.", "The crane was moved."])
+        assert store.lexical_ranking("crane", FIXED, 10) == [old]
+        assert [c.text for c in store.chunks([old])] == ["The crane failed."]
+
+    assert len(store.lexical_ranking("crane", FIXED, 10)) == 2

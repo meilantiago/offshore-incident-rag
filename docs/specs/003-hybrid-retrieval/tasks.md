@@ -50,7 +50,7 @@ Integration tests need Postgres: `docker compose up -d db` and `TEST_DATABASE_UR
   - Test first: `tests/unit/test_embed_unit.py` (integration) — batches of 32, each in its own transaction; the model is not loaded when nothing is missing; a failure in the third batch keeps the first two and reports the chunks left; the summary comes from the database
   - Done when: `python -m pytest tests/unit/test_embed_unit.py -q` and `python scripts/check.py --fast` green
 
-- [ ] **T07** `offshore-rag embed`
+- [x] **T07** `offshore-rag embed`
   - AC: AC-003-01, AC-003-02, AC-003-03, AC-003-10, AC-003-11, AC-003-12
   - Files: `src/offshore_rag/cli.py`, `tests/unit/test_cli_embed.py`
   - Test first: `tests/unit/test_cli_embed.py` — default strategies and `--strategy`; an unknown strategy exits 1 before the database; exit 0 with truncated chunks listed
@@ -61,25 +61,25 @@ Integration tests need Postgres: `docker compose up -d db` and `TEST_DATABASE_UR
 - Model: opus
 - Context: `spec.md#Definitions` `plan.md#Searchable text` `plan.md#Search` `plan.md#Notices` `plan.md#Output` `plan.md#Migration 0003` `plan.md#Package layout` `plan.md#Model interfaces` `plan.md#CLI and exit codes` `plan.md#JSON output` `docs/adr/0005-hybrid-search-in-postgres.md#Decision`
 
-- [ ] **T08** Lexical and semantic rankings in `RetrievalStore`
+- [x] **T08** Lexical and semantic rankings in `RetrievalStore`
   - AC: AC-003-03, AC-003-05, AC-003-07
   - Files: `src/offshore_rag/retrieval/store.py`, `tests/unit/test_retrieval_store.py`
   - Test first: `tests/unit/test_retrieval_store.py` (integration) — a question matches chunks that share only one word; more shared words rank higher; operators, quotes and stop words in the query are harmless; the semantic order is by cosine distance within one configuration; both keep to one strategy and break ties by chunk id; a term found only in the label matches
   - Done when: `python -m pytest tests/unit/test_retrieval_store.py -q` and `python scripts/check.py --fast` green
 
-- [ ] **T09** `fuse` and `run_search`: checks, stages, reranking and timings
+- [x] **T09** `fuse` and `run_search`: checks, stages, reranking and timings
   - AC: AC-003-04, AC-003-05, AC-003-06, AC-003-09, AC-003-10, AC-003-11
   - Files: `src/offshore_rag/retrieval/search.py`, `tests/unit/test_search_unit.py`
   - Test first: `tests/unit/test_search_unit.py` — `fuse` with one list, both lists, ties and an empty list; the candidate count is never below the limit; reranking order, ties and off; each coverage state gives its error or its warning; every stage timed, and `reranking` null when off
   - Done when: `python -m pytest tests/unit/test_search_unit.py -q` and `python scripts/check.py --fast` green
 
-- [ ] **T10** Notices, text output and JSON output
+- [x] **T10** Notices, text output and JSON output
   - AC: AC-003-03, AC-003-04, AC-003-06, AC-003-08, AC-003-10
   - Files: `src/offshore_rag/retrieval/search.py` (notices), `src/offshore_rag/retrieval/output.py`, `tests/unit/test_search_output.py`
   - Test first: `tests/unit/test_search_output.py` — each notice code under its condition, a query made only of stop words included; the text output shows every field and the exact stored text; the JSON output has the shape of the plan
   - Done when: `python -m pytest tests/unit/test_search_output.py -q` and `python scripts/check.py --fast` green
 
-- [ ] **T11** `offshore-rag search`
+- [x] **T11** `offshore-rag search`
   - AC: AC-003-04, AC-003-05, AC-003-06, AC-003-07, AC-003-08, AC-003-09, AC-003-10, AC-003-11, AC-003-12
   - Files: `src/offshore_rag/cli.py`, `tests/unit/test_cli_search.py`
   - Test first: `tests/unit/test_cli_search.py` — order of the checks (input, database, coverage, models); `--limit 0` exits 1 and not 2; the query is absent from the logs; output redirected with a non-UTF-8 encoding does not fail; with `--json`, standard output is only the JSON document

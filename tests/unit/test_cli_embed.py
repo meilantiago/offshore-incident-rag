@@ -94,6 +94,20 @@ def test_ac_003_10_an_empty_corpus_is_fatal(env: RetrievalEnv) -> None:
 
 
 @pytest.mark.integration
+def test_ac_003_10_a_named_strategy_without_chunks_gives_the_step_that_fixes_it(env: RetrievalEnv) -> None:
+    """AC-003-10: `rechunk` builds the chunks of stored documents, and with an empty corpus only `ingest` helps."""
+    empty = env.embed(STRUCTURE)
+    env.add_document("a", ["one"])
+    not_chunked = env.embed(STRUCTURE)
+
+    for run, step, other in ((empty, "ingest", "rechunk"), (not_chunked, "rechunk", "ingest")):
+        assert_exit(run, EXIT_FATAL)
+        assert STRUCTURE in run.output, run.describe()
+        assert f"offshore-rag {step}" in run.output and other not in run.output, run.describe()
+    assert env.models.loaded == []
+
+
+@pytest.mark.integration
 def test_ac_003_11_a_model_failure_prints_the_error_and_no_summary(env: RetrievalEnv) -> None:
     """AC-003-11: the fatal message has the model and the chunks left."""
     env.add_document("a", ["one", "two"])

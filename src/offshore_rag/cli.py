@@ -1,10 +1,11 @@
-"""Command line: `offshore-rag db migrate | build-manifest | ingest | rechunk | chunk-report | embed`.
+"""Command line: `offshore-rag db migrate | build-manifest | ingest | rechunk | chunk-report | embed | search`.
 
-Exit codes: 0 ok, 3 finished with failed documents, 1 fatal.
+Exit codes: 0 ok, 3 finished but something is missing (failed documents, chunks without an embedding), 1 fatal.
 """
 
 from __future__ import annotations
 
+import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Annotated, Any
@@ -32,6 +33,9 @@ from offshore_rag.ingestion.structural_report import (
 from offshore_rag.logging import configure_logging
 from offshore_rag.retrieval import models
 from offshore_rag.retrieval.embed import EmbedError, run_embed
+from offshore_rag.retrieval.models import ModelError
+from offshore_rag.retrieval.output import format_json, format_text
+from offshore_rag.retrieval.search import CoverageError, InvalidSearchError, SearchRequest, run_search
 from offshore_rag.retrieval.store import RetrievalStore
 
 EXIT_OK = 0
@@ -220,3 +224,42 @@ def embed_command(
                 f"database error during embed ({settings.describe_database()}): {' '.join(str(e).split())}"
             ) from e
     typer.echo(summary.format())
+
+
+@app.command("search")
+def search_command(
+    query: Annotated[
+        str, typer.Argument(help="What to look for, in English. Put `--` before a query that starts with -.")
+    ],
+    strategy: Annotated[str, typer.Option("--strategy", help="Chunking strategy to search.")] = "fixed_words",
+    limit: Annotated[int, typer.Option("--limit", help="Maximum number of results, at least 1.")] = 10,
+    as_json: Annotated[bool, typer.Option("--json", help="Print one JSON document instead of text.")] = False,
+) -> None:
+    """Find the stored passages closest to a query, by words and by meaning. It does not answer the query."""
+    settings = get_settings()
+    configure_logging(settings.log_format)
+    try:
+        request = SearchRequest(
+            query=query,
+            strategy=strategy,
+            limit=limit,
+            rerank=settings.search_rerank,
+            candidates=settings.search_candidates,
+        )
+    except InvalidSearchError as e:
+        raise fatal(str(e)) from e
+    with _migrated_database(settings) as conn:
+        try:
+            response = run_search(RetrievalStore(conn), request, models.load_embedder, models.load_reranker)
+        except (CoverageError, ModelError) as e:
+            raise fatal(str(e)) from e
+        except psycopg.Error as e:
+            raise fatal(
+                f"database error during search ({settings.describe_database()}): {' '.join(str(e).split())}"
+            ) from e
+    # A redirected output on Windows has an encoding that rejects characters of the reports. The type is not checked,
+    # because there the console log format replaces the stream with a colorama wrapper, which forwards the method.
+    if (reconfigure := getattr(sys.stdout, "reconfigure", None)) is not None:
+        reconfigure(encoding="utf-8")
+    typer.echo(format_json(response) if as_json else format_text(response))
+    raise typer.Exit(EXIT_PARTIAL if response.partial else EXIT_OK)

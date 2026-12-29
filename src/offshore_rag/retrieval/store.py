@@ -1,16 +1,24 @@
-"""RetrievalStore: the embeddings of the chunks and what each strategy still lacks (plan.md#Migration 0003).
+"""RetrievalStore: the embeddings of the chunks, what each strategy still lacks, and the two searches (plan.md#Search).
 
 The searchable text is always read through the SQL function `chunk_search_text`, its only definition. The connection
-is in autocommit mode; each batch of embeddings is written in its own transaction.
+is in autocommit mode; each batch of embeddings is written in its own transaction, and the reads of one search share
+the transaction of `snapshot`. The vector type and operator are named through `public`, where migration 0003 puts
+them, because the `search_path` may not include it.
 """
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Any
 
 import psycopg
+
+from offshore_rag.retrieval import models
+
+# The id of a configuration, from its key: model, revision and text form.
+_CONFIG_ID = "(SELECT id FROM embedding_configs WHERE (model, revision, text_form) = (%s, %s, %s))"
 
 
 @dataclass(frozen=True)
@@ -21,6 +29,15 @@ class EmbeddingConfig:
     revision: str
     text_form: str
     dimension: int
+
+    def describe(self) -> str:
+        return f"{self.model} (revision {self.revision}, text form {self.text_form})"
+
+
+def current_config() -> EmbeddingConfig:
+    """The configuration of the pinned model: the one that `embed` builds and `search` reads."""
+    spec = models.EMBEDDING_MODEL
+    return EmbeddingConfig(spec.model, spec.revision, models.TEXT_FORM, spec.dimension)
 
 
 @dataclass(frozen=True)
@@ -51,6 +68,19 @@ class Coverage:
     missing_chunks: int  # of the strategy, without an embedding of the configuration
     missing_documents: int  # with at least one missing chunk
     other_configs: tuple[EmbeddingConfig, ...]  # that have embeddings of the strategy's chunks
+
+
+@dataclass(frozen=True)
+class StoredChunk:
+    id: int
+    source_url: str
+    doc_type: str
+    page_start: int
+    page_end: int
+    strategy: str
+    section: str | None
+    text: str  # exactly as stored: what is shown
+    search_text: str  # with the section label: what is indexed, embedded and reranked
 
 
 class RetrievalStore:
@@ -101,8 +131,7 @@ class RetrievalStore:
         row = self._conn.execute(
             "SELECT (SELECT count(*) FROM documents), count(*), count(*) FILTER (WHERE e.chunk_id IS NULL), "
             "count(DISTINCT c.document_id) FILTER (WHERE e.chunk_id IS NULL) "
-            "FROM chunks c LEFT JOIN chunk_embeddings e ON e.chunk_id = c.id AND e.config_id = "
-            "(SELECT id FROM embedding_configs WHERE (model, revision, text_form) = (%s, %s, %s)) "
+            f"FROM chunks c LEFT JOIN chunk_embeddings e ON e.chunk_id = c.id AND e.config_id = {_CONFIG_ID} "
             "WHERE c.chunker = %s",
             (*key, strategy),
         ).fetchone()
@@ -140,6 +169,51 @@ class RetrievalStore:
             (strategy,),
         ).fetchall()
         return [r[0] for r in rows]
+
+    @contextmanager
+    def snapshot(self) -> Iterator[None]:
+        """Every read inside sees the corpus as it was at the first one, whatever other connections write."""
+        with self._conn.transaction():
+            self._conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+            yield
+
+    def lexical_ranking(self, query: str, strategy: str, limit: int) -> list[int]:
+        """Ids of the strategy's best chunks that share at least one word with the query; ties by id.
+
+        Postgres parses the query as plain text, so nothing in it acts as an operator. Lexemes never contain spaces:
+        the replacement only turns the "all words" operators into "any word".
+        """
+        rows = self._conn.execute(
+            "SELECT c.id FROM chunks c CROSS JOIN "
+            "(SELECT replace(plainto_tsquery('english', %s)::text, ' & ', ' | ')::tsquery AS any_word) q "
+            "WHERE c.chunker = %s AND c.search_vector @@ q.any_word "
+            "ORDER BY ts_rank(c.search_vector, q.any_word) DESC, c.id LIMIT %s",
+            (query, strategy, limit),
+        ).fetchall()
+        return [int(r[0]) for r in rows]
+
+    def semantic_ranking(
+        self, vector: Sequence[float], strategy: str, config: EmbeddingConfig, limit: int
+    ) -> list[int]:
+        """Ids of the strategy's nearest chunks by cosine distance, among embeddings of the configuration; ties by id."""
+        rows = self._conn.execute(
+            "SELECT c.id FROM chunks c JOIN chunk_embeddings e ON e.chunk_id = c.id "
+            f"WHERE c.chunker = %s AND e.config_id = {_CONFIG_ID} "
+            "ORDER BY e.embedding OPERATOR(public.<=>) %s::public.vector, c.id LIMIT %s",
+            (strategy, config.model, config.revision, config.text_form, _vector_literal(vector), limit),
+        ).fetchall()
+        return [int(r[0]) for r in rows]
+
+    def chunks(self, chunk_ids: Sequence[int]) -> list[StoredChunk]:
+        """The chunks with these ids, in the order given."""
+        rows = self._conn.execute(
+            "SELECT c.id, d.source_url, d.doc_type, c.page_start, c.page_end, c.chunker, c.section, c.text, "
+            "chunk_search_text(c.section, c.text) FROM chunks c JOIN documents d ON d.id = c.document_id "
+            "WHERE c.id = ANY(%s)",
+            (list(chunk_ids),),
+        ).fetchall()
+        by_id = {int(r[0]): StoredChunk(*r) for r in rows}
+        return [by_id[i] for i in chunk_ids]
 
 
 def _vector_literal(vector: Sequence[float]) -> str:

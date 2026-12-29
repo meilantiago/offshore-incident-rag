@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from offshore_rag.ingestion.structural_report import NoChunksError
 from offshore_rag.retrieval import models
 from offshore_rag.retrieval.models import Embedder, EmbeddingModelSpec, ModelError
-from offshore_rag.retrieval.store import ChunkRef, EmbeddingConfig, NewEmbedding, PendingChunk, RetrievalStore
+from offshore_rag.retrieval.store import ChunkRef, NewEmbedding, PendingChunk, RetrievalStore, current_config
 
 BATCH_SIZE = 32
 
@@ -79,11 +79,13 @@ def run_embed(
     stored = store.stored_strategies()
     requested = list(dict.fromkeys(strategies)) if strategies is not None else stored
     absent = [s for s in requested if s not in stored]
-    if absent or not requested:
-        raise NoChunksError(absent)
+    config = current_config()
+    if not requested:
+        raise NoChunksError([])
+    if absent:
+        raise NoChunksError(absent, empty_corpus=store.coverage(absent[0], config).documents == 0)
 
     spec = models.EMBEDDING_MODEL
-    config = EmbeddingConfig(spec.model, spec.revision, models.TEXT_FORM, spec.dimension)
     config_id = store.get_or_create_config(config)
     pending = {s: store.missing_chunks(s, config_id) for s in requested}
     done: list[StrategySummary] = []
