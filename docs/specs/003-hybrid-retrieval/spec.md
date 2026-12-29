@@ -1,11 +1,11 @@
 ---
 id: "003"
 title: Hybrid retrieval
-status: draft
+status: approved
 roadmap_refs: ["R2", "brief §3.2", "brief §1"]
-approved_hash:
-approved_at:
-approved_by:
+approved_hash: sha256:20d40a4b2671d106ef0310d598ffe599bc97195073cb7f7571920b3fa1d8c9f4
+approved_at: 2026-12-29
+approved_by: Tiagod
 ---
 
 # 003 — Hybrid retrieval
