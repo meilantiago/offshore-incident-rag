@@ -32,19 +32,19 @@ Integration tests need Postgres: `docker compose up -d db` and `TEST_DATABASE_UR
 - Model: opus
 - Context: `spec.md#Definitions` `plan.md#Golden files` `plan.md#Passage matching` `plan.md#Data model` `plan.md#Package layout` `plan.md#CLI and exit codes` `docs/adr/0006-retrieval-evaluation-method.md#Decision`
 
-- [ ] **T04** `word_stream.py`: locating chunks in the words of their pages
+- [x] **T04** `word_stream.py`: locating chunks in the words of their pages
   - AC: AC-004-05, AC-004-09
   - Files: `src/offshore_rag/ingestion/word_stream.py`, `src/offshore_rag/ingestion/structural_report.py` (imports it), `tests/unit/test_word_stream.py`
   - Test first: `tests/unit/test_word_stream.py` — positions as (page, index of the word on the page), counting removed words; kept words for a recognized structure and all words otherwise; two chunks with the same text get different positions; a chunk that is not in the pages is an error that names it
   - Done when: `python -m pytest tests/unit/test_word_stream.py tests/unit/test_structural_report_unit.py tests/ingestion/test_structural_report.py -q` green, with the last two files unchanged, and `python scripts/check.py --fast` green
 
-- [ ] **T05** Items against the corpus, and `offshore-rag eval check`
+- [x] **T05** Items against the corpus, and `offshore-rag eval check`
   - AC: AC-004-01, AC-004-02, AC-004-03
   - Files: `src/offshore_rag/evaluation/store.py`, `src/offshore_rag/evaluation/matching.py`, `src/offshore_rag/evaluation/run.py` (`run_check`), `src/offshore_rag/cli.py`, `tests/unit/test_matching.py`
   - Test first: `tests/unit/test_matching.py` — each cause of a mismatch; a passage with other white space matches; a passage that starts in the middle of a word does not; a run repeated on the page gives several occurrences
   - Done when: `python -m pytest tests/unit/test_matching.py tests/evaluation/test_eval_check.py -q` and `python scripts/check.py --fast` green
 
-- [ ] **T06** Rank at which a passage is found
+- [x] **T06** Rank at which a passage is found
   - AC: AC-004-05, AC-004-07
   - Files: `src/offshore_rag/evaluation/matching.py`, `src/offshore_rag/evaluation/store.py` (chunks of the golden documents and of those with the same hash), `tests/unit/test_matching.py`
   - Test first: `tests/unit/test_matching.py` — whole in one chunk; split between two; parts in overlapping chunks; one part missing; a word removed by the strategy; a document with the same hash at another URL; parts of two different occurrences do not add up to one

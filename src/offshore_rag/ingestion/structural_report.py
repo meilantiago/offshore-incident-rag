@@ -1,11 +1,9 @@
 """The structural report of stored chunk sets (spec 002 AC-002-10..13, plan.md#Structural report).
 
-For each stored document, structure detection is re-run on its stored pages and two word streams are built: the full
-one (every word of every text page) and the kept one (removed content left out), each word tagged with its line.
-Each chunk is located by searching its words from the first word of its `page_start` in the stream it was cut from
-(full for `fixed_words`, kept for `structure_aware`). A chunk that cannot be located marks its (document, strategy) set
-as stale (AC-002-13): the set is left out of every metric of its entry and listed under `stale_chunk_sets` with the
-ordinal of the first chunk not located; an entry whose every set is stale is left out.
+For each stored document, structure detection is re-run on its stored pages and each chunk is located in the words it
+was cut from (`word_stream.py`). A chunk that cannot be located marks its (document, strategy) set as stale
+(AC-002-13): the set is left out of every metric of its entry and listed under `stale_chunk_sets` with the ordinal of
+the first chunk not located; an entry whose every set is stale is left out.
 
 Per (strategy, document type) the report holds: documents, chunks and structure-not-recognized documents; chunk size
 in words (min, p10, median, p90, max); the shares of chunks spanning more than one page, holding a district page-header
@@ -33,8 +31,8 @@ from offshore_rag.ingestion.report import write_json_report
 from offshore_rag.ingestion.store import ReportChunk
 from offshore_rag.ingestion.structure import DISTRICT_HEADER, DocumentStructure, Segment, detect_structure
 from offshore_rag.ingestion.structure_aware import whole_alert_if_it_fits
+from offshore_rag.ingestion.word_stream import STRUCTURE_AWARE, ChunkLocationError, locate_chunks, word_stream
 
-STRUCTURE_AWARE = "structure_aware"
 GRID_LABELS = ("FIRE", "EXPLOSION", "FATALITY", "COLLISION")
 _GRID = [re.compile(rf"\b{label}\b") for label in GRID_LABELS]
 _MEASURED_KINDS = ("narrative", "acronyms")
@@ -60,17 +58,6 @@ class NoChunksError(ValueError):
                 super().__init__(f"{missing}; run `offshore-rag rechunk` with it first")
         else:
             super().__init__("no chunks stored in the database; run `offshore-rag ingest` first")
-
-
-class ChunkLocationError(ValueError):
-    """A stored chunk whose words are not found in its document's stored pages."""
-
-    def __init__(self, chunk: ReportChunk) -> None:
-        self.chunk = chunk
-        super().__init__(
-            f"chunk {chunk.ordinal} of {chunk.chunker} in {chunk.source_url} "
-            f"(pages {chunk.page_start}-{chunk.page_end}) cannot be located in the stored pages"
-        )
 
 
 @dataclass(frozen=True)
@@ -170,44 +157,6 @@ class _Acc:
     missing: list[dict[str, Any]] = field(default_factory=list)
 
 
-@dataclass(frozen=True)
-class _Stream:
-    words: list[str]
-    lines: list[int]  # line index of each word
-    pages: list[int]  # page of each word
-    first_by_page: dict[int, int]  # position of the first word of each page
-
-
-def _stream(structure: DocumentStructure, kept_only: bool) -> _Stream:
-    words: list[str] = []
-    lines: list[int] = []
-    pages: list[int] = []
-    first_by_page: dict[int, int] = {}
-    for i, line in enumerate(structure.lines):
-        if kept_only and line.removed:
-            continue
-        first_by_page.setdefault(line.page, len(words))
-        for word in line.text.split():
-            words.append(word)
-            lines.append(i)
-            pages.append(line.page)
-    return _Stream(words, lines, pages, first_by_page)
-
-
-def _locate(stream: _Stream, chunk: ReportChunk) -> tuple[int, int]:
-    """Positions (first, last) of the chunk's words in the stream, searched from the first word of `page_start`."""
-    target = chunk.text.split()
-    start = stream.first_by_page.get(chunk.page_start)
-    if target and start is not None:
-        n = len(target)
-        for pos in range(start, len(stream.words) - n + 1):
-            if stream.pages[pos] != chunk.page_start:
-                break  # the first word of a chunk is on its page_start
-            if stream.words[pos] == target[0] and stream.words[pos : pos + n] == target:
-                return pos, pos + n - 1
-    raise ChunkLocationError(chunk)
-
-
 def _segments(structure: DocumentStructure, strategy: str, chunks: Sequence[ReportChunk]) -> list[Segment]:
     if strategy == STRUCTURE_AWARE and chunks[0].doc_type == "safety_alert":
         cap = chunks[0].chunker_params.get("size_cap")
@@ -223,14 +172,15 @@ class _DocMeasure:
     missing: list[str]
 
 
-def _measure_document(structure: DocumentStructure, strategy: str, chunks: Sequence[ReportChunk]) -> _DocMeasure:
+def _measure_document(
+    pages: Sequence[PageText], structure: DocumentStructure, strategy: str, chunks: Sequence[ReportChunk]
+) -> _DocMeasure:
     """Crossing and missing metrics of one chunk set; `ChunkLocationError` on the first chunk not located."""
-    stream = _stream(structure, kept_only=strategy == STRUCTURE_AWARE)
+    stream = word_stream(pages, structure, strategy)
     segments = _segments(structure, strategy, chunks)
     covered: set[int] = set()
     crossing = 0
-    for chunk in chunks:
-        first, last = _locate(stream, chunk)
+    for first, last in locate_chunks(stream, chunks):
         first_line, last_line = stream.lines[first], stream.lines[last]
         covered.update(stream.lines[first : last + 1])
         crossing += any(first_line < s.first <= last_line for s in segments)
@@ -269,13 +219,14 @@ def build_structural_report(
     stale: list[StaleChunkSet] = []
     for document_id, sets in by_doc.items():
         doc_type = next(iter(sets.values()))[0].doc_type
-        structure = detect_structure(source.load_pages(document_id), cast(DocType, doc_type))
+        pages = source.load_pages(document_id)
+        structure = detect_structure(pages, cast(DocType, doc_type))
         for strategy, doc_chunks in sets.items():
             doc_chunks.sort(key=lambda c: c.ordinal)
             measure: _DocMeasure | None = None
             if structure is not None:
                 try:
-                    measure = _measure_document(structure, strategy, doc_chunks)
+                    measure = _measure_document(pages, structure, strategy, doc_chunks)
                 except ChunkLocationError as e:
                     stale.append(StaleChunkSet(e.chunk.source_url, doc_type, strategy, e.chunk.ordinal))
                     continue  # the whole set stays out of every metric of its entry (AC-002-13)

@@ -1,8 +1,8 @@
 """Command line: `offshore-rag db migrate | build-manifest | ingest | pin-manifest | rechunk | chunk-report | embed | search |
-models download`.
+eval check | models download`.
 
 Exit codes: 0 ok, 3 finished but something is missing (failed documents, chunks without an embedding, manifest entries
-that could not be pinned), 1 fatal.
+that could not be pinned, golden items that do not match the corpus), 1 fatal.
 """
 
 from __future__ import annotations
@@ -10,6 +10,7 @@ from __future__ import annotations
 import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
+from pathlib import Path
 from typing import Annotated, Any
 
 import psycopg
@@ -18,6 +19,9 @@ import typer
 from offshore_rag.config import Settings, get_settings
 from offshore_rag.db.connection import DatabaseUnavailable, connect
 from offshore_rag.db.migrate import migrate, pending_migrations
+from offshore_rag.evaluation.golden import GoldenSetError, load_items
+from offshore_rag.evaluation.run import EvaluationError, run_check
+from offshore_rag.evaluation.store import EvaluationStore
 from offshore_rag.ingestion.build import ManifestBuildError, build_manifest
 from offshore_rag.ingestion.chunking import ChunkerConfigError, ChunkerPlan, available_strategies
 from offshore_rag.ingestion.http import FetchError, PoliteClient
@@ -45,11 +49,15 @@ EXIT_OK = 0
 EXIT_FATAL = 1
 EXIT_PARTIAL = 3
 
+GOLDEN_DIR = Path("eval/golden")  # relative to the working directory, like `data/`
+
 app = typer.Typer(no_args_is_help=True, add_completion=False, help="Offshore incident corpus tools.")
 db_app = typer.Typer(no_args_is_help=True, help="Database commands.")
 app.add_typer(db_app, name="db")
 models_app = typer.Typer(no_args_is_help=True, help="Commands for the local models.")
 app.add_typer(models_app, name="models")
+eval_app = typer.Typer(no_args_is_help=True, help="Evaluation on the golden set.")
+app.add_typer(eval_app, name="eval")
 
 
 def fatal(message: str) -> typer.Exit:
@@ -318,3 +326,30 @@ def search_command(
         reconfigure(encoding="utf-8")
     typer.echo(format_json(response) if as_json else format_text(response))
     raise typer.Exit(EXIT_PARTIAL if response.partial else EXIT_OK)
+
+
+@eval_app.command("check")
+def eval_check_command(
+    path: Annotated[Path, typer.Argument(help="An item file, or a directory of them.")] = GOLDEN_DIR,
+) -> None:
+    """Check that golden items, or candidates, are well formed and that the stored corpus has their passages."""
+    settings = get_settings()
+    configure_logging(settings.log_format)
+    # Only golden items have to say who reviewed them. The files are validated before any database access.
+    reviewed = path.resolve().is_relative_to(GOLDEN_DIR.resolve())
+    try:
+        golden = load_items(path, reviewed=reviewed)
+    except GoldenSetError as e:
+        details = "\n".join(f"  - {p}" for p in e.problems)
+        raise fatal(f"invalid golden items in {path}; the corpus was not read:\n{details}") from e
+    with _migrated_database(settings) as conn:
+        try:
+            summary = run_check(EvaluationStore(conn), golden)
+        except EvaluationError as e:
+            raise fatal(str(e)) from e
+        except psycopg.Error as e:
+            raise fatal(
+                f"database error during eval check ({settings.describe_database()}): {' '.join(str(e).split())}"
+            ) from e
+    typer.echo(summary.format())
+    raise typer.Exit(EXIT_PARTIAL if summary.mismatches else EXIT_OK)
