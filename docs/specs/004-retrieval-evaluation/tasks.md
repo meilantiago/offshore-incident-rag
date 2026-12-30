@@ -105,6 +105,7 @@ The plan left these open. They change no criterion.
 - `zero_width_interval` is about the metrics and stages of a whole strategy and names them. An interval of one document type does not trigger it, because a type with one question always has zero width.
 - With an incomplete report, `threshold.reached` is `null` and `threshold_not_applicable` appears, whether or not a threshold is set.
 - An item with one passage that does not match is left out whole and listed once.
+- `eval check` and `eval retrieval` read the corpus in one snapshot, so a concurrent `ingest` cannot change it between two reads.
 
 ## Corpus, golden set and first report
 Loose tasks on the workstation, in this order, after H4. Each names who does it. Green gates do not show that they were done: the PR states the result of each one.
@@ -142,3 +143,11 @@ Loose tasks on the workstation, in this order, after H4. Each names who does it.
 
 ## Verification fixes
 Confirmed findings from `/sdd-verify`, as loose T90+ tasks. Each may carry its own `Context`.
+
+- [ ] **T90** A chunk is located after the end of the previous one (done before H3)
+  - AC: AC-004-05
+  - Files: `src/offshore_rag/ingestion/word_stream.py`, `src/offshore_rag/evaluation/store.py` (chunk parameters), `tests/unit/test_word_stream.py`, `tests/unit/test_matching.py`
+  - Test first: `tests/unit/test_word_stream.py` — without overlap, a chunk whose text is also inside the previous chunk is placed after it; with overlap, chunks that share words keep their places, and one shorter than the overlap is still located; two chunks with the same text get different places
+  - Done when: `python -m pytest tests/unit/test_word_stream.py tests/unit/test_matching.py tests/unit/test_structural_report_unit.py tests/ingestion/test_structural_report.py tests/evaluation/test_eval_check.py -q` green, with the tests of the structural report unchanged, and `python scripts/check.py --fast` green; on the local corpus every chunk is located and every `structure_aware` chunk begins where the previous one ends
+  - Context: `plan.md#Passage matching`
+  - Why: H2 followed the first version of the plan, which searched after the start of the previous chunk. Chunk 5 of `cox-wd-109-cox-a-06-apr-2022.pdf` repeats a sentence of chunk 4 and was placed inside it, so a quote that joins it to the text around it could be a false miss. It is 1 of 10,774 `structure_aware` chunks.

@@ -41,7 +41,7 @@ The content hash of the set is the sha256 of the parsed items as canonical JSON,
 `evaluation/matching.py` works with word positions: (page, index of the word on that page), where words are the page text split on white space.
 
 1. **Item against corpus.** The document is looked up by source URL and its hash is compared. The words of the passage must be a contiguous run of the words of that page. If the run appears more than once on the page, each one is an occurrence and any of them counts. The cause of a mismatch is `document_not_stored`, `hash_mismatch` or `passage_not_on_page`.
-2. **Chunk positions.** For the documents of the golden set, and every other document with the same hash, each chunk is located in the words it was cut from. This is what the structural report does today with `_stream` and `_locate`: the kept words for `structure_aware` when the structure is recognized, and all the words otherwise. That code moves to `ingestion/word_stream.py`, and both use it. Each chunk is searched after the start of the previous one, so two chunks with the same text get different positions. Checked on the local corpus while planning: all 16,291 chunks of both strategies are located this way.
+2. **Chunk positions.** For the documents of the golden set, and every other document with the same hash, each chunk is located in the words it was cut from. This is what the structural report does today with `_stream` and `_locate`: the kept words for `structure_aware` when the structure is recognized, and all the words otherwise. That code moves to `ingestion/word_stream.py`, and both use it. Each chunk is searched after the end of the previous one, minus the `overlap` in the parameters of its strategy (40 words for `fixed_words`, none for `structure_aware`), and always after its start. Two chunks with the same text then get different positions, and a chunk whose text is also inside the previous one is not placed there. Checked on the local corpus: all 16,291 chunks of both strategies are located, and every `structure_aware` chunk begins right where the previous one ends.
 3. **Found rank.** The rank of a passage in a list of chunk ids is the first k at which the union of positions of the first k chunks contains one whole occurrence. This single rule covers the whole, split and same-file cases of AC-004-05. A passage with any word removed by a strategy is never complete, so it is a miss.
 
 A chunk that cannot be located means that the chunk set does not match the stored pages. The evaluation then ends with the fatal code and names `rechunk` (AC-004-09).
@@ -140,7 +140,7 @@ The level must be between 0 and 1, and the threshold from 0 to 1. An unknown key
 
 ```json
 {
-  "generated_at": "…", "complete": true,
+  "generated_at": "…", "duration_ms": 0, "complete": true,
   "notices": [{"code": "…", "message": "…"}],
   "measured": {
     "golden_set": {"sha256": "…", "items": 50, "evaluated": 50, "unsupported": 0},
@@ -169,6 +169,7 @@ The level must be between 0 and 1, and the threshold from 0 to 1. An unknown key
 - `corpus.fingerprint` is the sha256 of the sorted lines "source URL, content hash". A document stored with a hash other than the pinned one counts as `manifest_not_stored`.
 - `code.commit` and `code.modified` come from `git`, when the package runs from a checkout. Otherwise they are `null`; the package version alone never changes.
 - `first_results` holds the chunk ids of the first ten results, to compare with `search`. They are only valid in the database that was measured.
+- `duration_ms` at the top level is the whole run. The one of each strategy has the time per search stage.
 - Times and dates are the only fields that change between two equal runs (AC-004-10).
 
 **Notices**, printed in the summary and listed in the report: `multi_incident_not_measured` (always), `unsupported_not_measured`, `incomplete`, `zero_width_interval`, `rerank_off`, `no_difference_shown`, `no_threshold`, `threshold_not_applicable` (incomplete report).
