@@ -1,9 +1,15 @@
 # https://www.bsee.gov/sites/bsee.gov/files/eb-643-anadarko-13-dec-2019.pdf#page=2
 id = "district-003"
-question = "How far did the load fall before the crane operator got it back under control while lifting a derrick crown section at East Breaks 643?"
+question = "Can dirt inside a hydraulic valve make a crane boom come down on its own?"
 
 [[passages]]
 source_url = "https://www.bsee.gov/sites/bsee.gov/files/eb-643-anadarko-13-dec-2019.pdf"
 sha256 = "bba55390ecda895098cc56fc8bdd33729657c0af51f8f14d27a6268885e17bbb"
 page = 2
-text = "After the suspended load had descended approximately 15-20 feet, the Crane Operator regained control of the crane and the load."
+text = "The debris clogged the orfice to the point the counterbalance valve was held open and could not close."
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/eb-643-anadarko-13-dec-2019.pdf"
+sha256 = "bba55390ecda895098cc56fc8bdd33729657c0af51f8f14d27a6268885e17bbb"
+page = 2
+text = "The Root Cause of the incident was debris in the boom hoist counterbalance valve."

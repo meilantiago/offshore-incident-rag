@@ -1,9 +1,15 @@
-# https://www.bsee.gov/sites/bsee.gov/files/safety-alerts//bsee-safety-alert-440-reducing-incidents-through-increasing-training-and-supervision-of-short.pdf#page=2
+# https://www.bsee.gov/sites/bsee.gov/files/safety-alerts//bsee-safety-alert-440-reducing-incidents-through-increasing-training-and-supervision-of-short.pdf#page=3
 id = "safety-alert-008"
-question = "What rate of staff turnover did a deepwater production facility tell BSEE about when it looked at inexperienced workers?"
+question = "Is classroom training enough for somebody who is new to offshore work?"
 
 [[passages]]
 source_url = "https://www.bsee.gov/sites/bsee.gov/files/safety-alerts//bsee-safety-alert-440-reducing-incidents-through-increasing-training-and-supervision-of-short.pdf"
 sha256 = "a1dcdd69c4e3c5c0a59f6ff7738ff03871f4a77d187de07e50585385ac1ef531"
-page = 2
-text = "Deepwater production facility personnel reported to BSEE that they had experienced a 40% personnel turnover during annual performance reviews in the past two years."
+page = 3
+text = "Sending SSEs to hands-on training classes, whether in well operations or production operations instead of courses that primarily rely on classroom discussion."
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/safety-alerts//bsee-safety-alert-440-reducing-incidents-through-increasing-training-and-supervision-of-short.pdf"
+sha256 = "a1dcdd69c4e3c5c0a59f6ff7738ff03871f4a77d187de07e50585385ac1ef531"
+page = 3
+text = "The typical hazards that an SSE will/may see offshore can be identified hands-on (including visually and audibly) instead of courses relying solely on pictures and classroom discussions."

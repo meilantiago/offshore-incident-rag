@@ -1,15 +1,29 @@
-# https://www.bsee.gov/sites/bsee.gov/files/incident-statisticssummaries-fatalities/reports/2010-025-pdf.pdf#page=44
+# https://www.bsee.gov/sites/bsee.gov/files/incident-statisticssummaries-fatalities/reports/2010-025-pdf.pdf#page=7
+# https://www.bsee.gov/sites/bsee.gov/files/incident-statisticssummaries-fatalities/reports/2010-025-pdf.pdf#page=38
+# https://www.bsee.gov/sites/bsee.gov/files/incident-statisticssummaries-fatalities/reports/2010-025-pdf.pdf#page=39
 id = "panel-007"
-question = "What did investigators find hard to follow in the drilling contractor's change management policy after the Cajun Express pipe handler death?"
+question = "What should the operator of a pipe handler do when the spotter goes out of sight?"
 
 [[passages]]
 source_url = "https://www.bsee.gov/sites/bsee.gov/files/incident-statisticssummaries-fatalities/reports/2010-025-pdf.pdf"
 sha256 = "cdfa72e52e2667635a663e63d5590d3dd70f40da58881a19394218d5cdcefc23"
-page = 44
-text = "1) the policy is eleven pages, 2) it utilizes all Transocean safety plans, 3) one of three approaches must be selected for assessing a change"
+page = 7
+text = "the pipe handler Operator’s failure to confirm an “all clear” or a “Time Out for Safety” (Stop Work authority) when the Spotter was out-of-sight."
 
 [[passages]]
 source_url = "https://www.bsee.gov/sites/bsee.gov/files/incident-statisticssummaries-fatalities/reports/2010-025-pdf.pdf"
 sha256 = "cdfa72e52e2667635a663e63d5590d3dd70f40da58881a19394218d5cdcefc23"
-page = 44
-text = "4) the intricate nature of the policy hinders the ability to recognize, assess, and interpret any new hazards associated with the change."
+page = 38
+text = "The Operator failed to confirm an “all clear” or a “Time Out for Safety” (Stop Work authority) when the Spotter was out-of-sight:"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/incident-statisticssummaries-fatalities/reports/2010-025-pdf.pdf"
+sha256 = "cdfa72e52e2667635a663e63d5590d3dd70f40da58881a19394218d5cdcefc23"
+page = 39
+text = "If the Crane Operator cannot see the Banksman at any time when the load is being moved, he must immediately interrupt the operation and only resume when he has re-established visual contact with the Banksman”."
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/incident-statisticssummaries-fatalities/reports/2010-025-pdf.pdf"
+sha256 = "cdfa72e52e2667635a663e63d5590d3dd70f40da58881a19394218d5cdcefc23"
+page = 39
+text = "the Operator’s failure to confirm an “all clear” with the Spotter and not exercising his Stop Work authority when the Spotter was out of the Operator’s line-of-sight during the pipe handler operation"

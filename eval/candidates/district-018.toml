@@ -1,9 +1,9 @@
 # https://www.bsee.gov/sites/bsee.gov/files/reports/gb-161-mcmoran-14-mar-2018.pdf#page=2
 id = "district-018"
-question = "Why was the Q4000 crew not used to calling a stop to the job, according to the report on the roughneck whose hand was caught at the winch sheave?"
+question = "Where can a hand get trapped when steadying a load under a coiled tubing lift frame?"
 
 [[passages]]
 source_url = "https://www.bsee.gov/sites/bsee.gov/files/reports/gb-161-mcmoran-14-mar-2018.pdf"
 sha256 = "65e156cb45441eee24e46f24fde90c5156e648499975d28e59ca52629088b772"
 page = 2
-text = "since CTLF lifting operations during this incident were routine, the crew was not accustomed to implementing stop work authority."
+text = "His left hand then became trapped in between the main winch sheave and the static line cable."

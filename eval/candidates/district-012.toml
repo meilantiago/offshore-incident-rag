@@ -1,6 +1,6 @@
 # https://www.bsee.gov/sites/bsee.gov/files/reports/safety/mc-736-a-murphy-exploration-15-sep-2015.pdf#page=2
 id = "district-012"
-question = "Which kind of extinguisher was called for, and which was actually used, on the fire outside the welding habitat at Thunder Hawk?"
+question = "Is a water extinguisher good enough for the fire watch outside a welding habitat?"
 
 [[passages]]
 source_url = "https://www.bsee.gov/sites/bsee.gov/files/reports/safety/mc-736-a-murphy-exploration-15-sep-2015.pdf"

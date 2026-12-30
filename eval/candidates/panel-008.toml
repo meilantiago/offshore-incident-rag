@@ -1,22 +1,22 @@
-# https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//wr469-panel-report.pdf#page=17
-# https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//wr469-panel-report.pdf#page=32
+# https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//wr469-panel-report.pdf#page=13
+# https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//wr469-panel-report.pdf#page=14
 id = "panel-008"
-question = "What time did the night drill crew land on the Petrobras 10000 on the day a floorhand was crushed by the pipe skate?"
+question = "Who can let somebody into the yellow zone of a drill floor?"
 
 [[passages]]
 source_url = "https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//wr469-panel-report.pdf"
 sha256 = "6bfe78a1e7b0bb2bf053c039e33ee49208d7df7e98cd1cd47141e81beaa8cf7a"
-page = 17
-text = "Drill Crew C arrived to PBS 10k by helicopter in two transports: the first at 7:20 a.m. and the second at 10:34 a.m."
+page = 13
+text = "Verbal approval to access red and yellow zones within the drill floor could be given by the driller."
 
 [[passages]]
 source_url = "https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//wr469-panel-report.pdf"
 sha256 = "6bfe78a1e7b0bb2bf053c039e33ee49208d7df7e98cd1cd47141e81beaa8cf7a"
-page = 32
-text = "the driller, assistant driller and one of the floorhands arrived on the PBS 10k at approximately 7:20 a.m. on December 1, 2017."
+page = 13
+text = "personnel were not to enter a yellow zone unless they had direct responsibilities or duties within that area and had been given verbal approval by the area authority."
 
 [[passages]]
 source_url = "https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//wr469-panel-report.pdf"
 sha256 = "6bfe78a1e7b0bb2bf053c039e33ee49208d7df7e98cd1cd47141e81beaa8cf7a"
-page = 32
-text = "other three floorhands, including the victim and the skate operator, then arrived on another flight around 10:34 a.m. on December 1, 2017."
+page = 14
+text = "the driller has responsibility to approve access to red and yellow zones on the drill floor and derrick."

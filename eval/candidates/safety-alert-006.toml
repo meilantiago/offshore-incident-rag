@@ -1,6 +1,6 @@
 # https://www.bsee.gov/sites/bsee.gov/files/safety-alerts//safety-alert-384-preventing-static-discharge.pdf#page=2
 id = "safety-alert-006"
-question = "Why does clipping a ground wire to a plastic pail not make it safe for handling flammable liquids?"
+question = "Is it enough to ground a plastic bucket with a wire when catching flammable liquids in it?"
 
 [[passages]]
 source_url = "https://www.bsee.gov/sites/bsee.gov/files/safety-alerts//safety-alert-384-preventing-static-discharge.pdf"

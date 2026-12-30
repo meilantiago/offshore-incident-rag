@@ -1,15 +1,15 @@
 # https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/incident-and-investigations/sa-263-pdf.pdf#page=1
 id = "safety-alert-009"
-question = "What let the oil escape from the pump in the platform pipeline pump fire that did about $350,000 of damage?"
+question = "How can oil that leaks from the packing of a pipeline pump be kept off a hot engine exhaust?"
 
 [[passages]]
 source_url = "https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/incident-and-investigations/sa-263-pdf.pdf"
 sha256 = "ad1b21e4dc4ba9b3f8eaf60babefbf74e2cfe1de30c17b8b772673e720053365"
 page = 1
-text = "The investigation revealed that the pump packing nut had backed off of the rod packing allowing oil to spray around the pump rod."
+text = "Operators might consider installing a barrier between gas driven engines and pipeline pump units to avoid any fluid from contacting the engine or exhaust of engine."
 
 [[passages]]
 source_url = "https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/incident-and-investigations/sa-263-pdf.pdf"
 sha256 = "ad1b21e4dc4ba9b3f8eaf60babefbf74e2cfe1de30c17b8b772673e720053365"
 page = 1
-text = "the hatch/cover on pump rod packing box was not secured with nuts and bolts as it was originally designed."
+text = "Pipeline packing/plunging inspection covers should always be secured as suggested by the manufacturer."

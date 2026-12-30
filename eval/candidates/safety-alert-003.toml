@@ -1,9 +1,29 @@
 # https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/safety/safety-alert-no-172.pdf#page=1
+# https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/incident-and-investigations/sa-256-pdf.pdf#page=1
+# https://www.bsee.gov/sites/bsee.gov/files/2023-11/BSEE%20Safety%20Alert%20473%20-Carbon%20Monoxide%20Exposure%20Risk%20in%20Offshore%20Environments.pdf#page=1
 id = "safety-alert-003"
-question = "What weather change pushed diesel and gas engine exhaust into the air system of the quarters while people slept, in the 1997 alert?"
+question = "How can engine fumes get into the living quarters of a platform?"
 
 [[passages]]
 source_url = "https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/safety/safety-alert-no-172.pdf"
 sha256 = "30c34a460c2ebb3fb4afe6b720e12b4a9ab481d0218ac73df014797a0482e62d"
 page = 1
 text = "The high concentration level of CO occurred when wind conditions changed and directed exhaust from diesel and natural gas engines into the quarters' ventilation system."
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/incident-and-investigations/sa-256-pdf.pdf"
+sha256 = "774f7b8318527076ef8d370321733dd353f095ad35cad27338918b31baf4c015"
+page = 1
+text = "the undiluted carbon monoxide fumes from the natural gas engines traveled into the living quarters by the natural flow of air around the living quarters’ building."
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/incident-and-investigations/sa-256-pdf.pdf"
+sha256 = "774f7b8318527076ef8d370321733dd353f095ad35cad27338918b31baf4c015"
+page = 1
+text = "The fumes were able to gain access into the living quarters by way of a fresh air inlet to the air conditioning system, the galley stove exhaust vent, and other normal open vents and doorways"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/2023-11/BSEE%20Safety%20Alert%20473%20-Carbon%20Monoxide%20Exposure%20Risk%20in%20Offshore%20Environments.pdf"
+sha256 = "52e2138c80963a4e5707b7f3cfb8197ad45dd698291c866ca5f70445cf0e95a4"
+page = 1
+text = "There is a potential for CO to accumulate in isolated areas, corridors, and even enter environmental control intakes, putting personnel at risk of critical CO exposure."

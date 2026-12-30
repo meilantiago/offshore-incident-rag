@@ -1,15 +1,23 @@
+# https://www.bsee.gov/sites/bsee.gov/files/reports/blowout-prevention/2008-053-pdf.pdf#page=8
+# https://www.bsee.gov/sites/bsee.gov/files/reports/blowout-prevention/2008-053-pdf.pdf#page=14
 # https://www.bsee.gov/sites/bsee.gov/files/reports/blowout-prevention/2008-053-pdf.pdf#page=16
 id = "panel-009"
-question = "Where did the panel think the hole in the Main Pass 91 well's production casing was, going by the dye tests?"
+question = "Could a program that tracks casing pressure have warned the office on shore before gas broke out at the seabed?"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/reports/blowout-prevention/2008-053-pdf.pdf"
+sha256 = "06d6e4636555eafe18db84f1519df58ab2b7cb66ab20fae53c84a2588cf24124"
+page = 8
+text = "when used correctly, the program provides immediate notification to the Apache Regulatory Department of new or increased casing pressure."
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/reports/blowout-prevention/2008-053-pdf.pdf"
+sha256 = "06d6e4636555eafe18db84f1519df58ab2b7cb66ab20fae53c84a2588cf24124"
+page = 14
+text = "The entry of the casing pressure into the Apache Casing Pressure Management Program would flag the pressure at the platform and at the Apache Lafayette office level."
 
 [[passages]]
 source_url = "https://www.bsee.gov/sites/bsee.gov/files/reports/blowout-prevention/2008-053-pdf.pdf"
 sha256 = "06d6e4636555eafe18db84f1519df58ab2b7cb66ab20fae53c84a2588cf24124"
 page = 16
-text = "performed dye tests and pressure tests on August 27, 2007 which the panel believes indicates holes are located above the packer."
-
-[[passages]]
-source_url = "https://www.bsee.gov/sites/bsee.gov/files/reports/blowout-prevention/2008-053-pdf.pdf"
-sha256 = "06d6e4636555eafe18db84f1519df58ab2b7cb66ab20fae53c84a2588cf24124"
-page = 16
-text = "dye was observed in the boil after only 15 bbls of seawater and dye had been pumped, leading this panel to believe the hole in the casing was above the packer."
+text = "Had this program been used as intended, the Apache regulatory personnel would have been notified of the sustained casing pressure and could have acted accordingly."

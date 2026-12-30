@@ -1,9 +1,21 @@
 # https://www.bsee.gov/sites/bsee.gov/files/cox-wd-73-c-25-feb-2022-ca-review.pdf#page=3
 id = "district-017"
-question = "What hours had the exhausted operator worked before oil came out of the vent boom at West Delta 73?"
+question = "Has a tired operator ever contributed to an oil spill from a vent boom?"
 
 [[passages]]
 source_url = "https://www.bsee.gov/sites/bsee.gov/files/cox-wd-73-c-25-feb-2022-ca-review.pdf"
 sha256 = "9296a3a701913f803c3e30309d277093a359ad247e32d068d064229633b12a31"
 page = 3
-text = "OP2 was working from 0600 hours on 24 February 2022 to 0300 on 25 February 2022."
+text = "A contributing cause to this incident is operator fatigue."
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/cox-wd-73-c-25-feb-2022-ca-review.pdf"
+sha256 = "9296a3a701913f803c3e30309d277093a359ad247e32d068d064229633b12a31"
+page = 3
+text = "And last, operator fatigue was determined to be a contributing factor."
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/cox-wd-73-c-25-feb-2022-ca-review.pdf"
+sha256 = "9296a3a701913f803c3e30309d277093a359ad247e32d068d064229633b12a31"
+page = 3
+text = "Human Performance Error: Fatigue - OP2’s witness statement said he was “extremely fatigued.” The operator should have called a stop work, left the platform shut in, and rested."

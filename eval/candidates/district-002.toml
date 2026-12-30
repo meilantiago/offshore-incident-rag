@@ -1,9 +1,21 @@
-# https://www.bsee.gov/sites/bsee.gov/files/2026-07/MC%20243-A%20W%26T%20Energy%20VI%20LLC%2009-APR-2026_0.pdf#page=2
+# https://www.bsee.gov/sites/bsee.gov/files/2026-07/MC%20243-A%20W%26T%20Energy%20VI%20LLC%2009-APR-2026_0.pdf#page=3
 id = "district-002"
-question = "Where was the broken Matterhorn riser guard put down once it had been taken off the platform?"
+question = "Why could the inspection plan of a tension leg platform miss fatigue cracks in the supports of a riser guard?"
 
 [[passages]]
 source_url = "https://www.bsee.gov/sites/bsee.gov/files/2026-07/MC%20243-A%20W%26T%20Energy%20VI%20LLC%2009-APR-2026_0.pdf"
 sha256 = "e8ca0142d10dda056f12c5b725d1163c5e58d8639f8826f7bcd38b378193dcb0"
-page = 2
-text = "successfully removed the RG from Matterhorn and relocated it outside the 500-meter zone and lowered it to the seafloor in a safe location to not impact SS infrastructure."
+page = 3
+text = "the operator had classified the RG as a secondary structural appurtenance and was not included as a targeted inspection location"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/2026-07/MC%20243-A%20W%26T%20Energy%20VI%20LLC%2009-APR-2026_0.pdf"
+sha256 = "e8ca0142d10dda056f12c5b725d1163c5e58d8639f8826f7bcd38b378193dcb0"
+page = 3
+text = "Because of this, W&T did not include the RG as a targeted inspection item on the facility, which allowed the loss of structural integrity to be overlooked by W&T."
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/2026-07/MC%20243-A%20W%26T%20Energy%20VI%20LLC%2009-APR-2026_0.pdf"
+sha256 = "e8ca0142d10dda056f12c5b725d1163c5e58d8639f8826f7bcd38b378193dcb0"
+page = 3
+text = "The operator classified the RG as a secondary structural appurtenance and was not included as a targeted inspection location under the American"

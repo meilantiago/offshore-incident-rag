@@ -1,6 +1,6 @@
 # https://www.bsee.gov/sites/bsee.gov/files/reports/safety/ss-72-petroquest-05-nov-2014.pdf#page=3
 id = "district-004"
-question = "What did the inspectors say had been overlooked when the relief valve was sized on the Ship Shoal 72 glycol reboiler that flash-fired?"
+question = "What should be allowed for when choosing the size of the relief valve on a glycol reboiler?"
 
 [[passages]]
 source_url = "https://www.bsee.gov/sites/bsee.gov/files/reports/safety/ss-72-petroquest-05-nov-2014.pdf"

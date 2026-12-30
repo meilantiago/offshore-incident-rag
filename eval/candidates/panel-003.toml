@@ -1,16 +1,9 @@
-# https://www.bsee.gov/sites/bsee.gov/files/2023-03/bsee-panel-investigation-report-khamsin-drillship-fatality.pdf#page=15
 # https://www.bsee.gov/sites/bsee.gov/files/2023-03/bsee-panel-investigation-report-khamsin-drillship-fatality.pdf#page=28
 id = "panel-003"
-question = "What made the inner bolts of the telescopic joint harder to reach than the outer ones on the Pacific Khamsin?"
-
-[[passages]]
-source_url = "https://www.bsee.gov/sites/bsee.gov/files/2023-03/bsee-panel-investigation-report-khamsin-drillship-fatality.pdf"
-sha256 = "57b4c9bc1c41fff9e974b9ed4264803d7b480663bf23629703e7b1d2beed1cc4"
-page = 15
-text = "due to the beveled edge design of the TJ on the lower section of the riser near the flange, each of the four interior bolts is spaced at a smaller radius relative to the bolt position on the flange."
+question = "How much rig floor experience should somebody have before being the safety observer on the drill floor?"
 
 [[passages]]
 source_url = "https://www.bsee.gov/sites/bsee.gov/files/2023-03/bsee-panel-investigation-report-khamsin-drillship-fatality.pdf"
 sha256 = "57b4c9bc1c41fff9e974b9ed4264803d7b480663bf23629703e7b1d2beed1cc4"
 page = 28
-text = "there was a collective understanding of the limited bolt clearance due to the beveled edge design of the TJ,"
+text = "three months minimum experience on the rig floor and six months minimum experience in a floorhand position or higher."

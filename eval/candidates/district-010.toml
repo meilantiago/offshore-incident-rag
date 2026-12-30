@@ -1,9 +1,16 @@
 # https://www.bsee.gov/sites/bsee.gov/files/2024-04/EI%20259C_Cox_13-OCT-2023_EV2010R.pdf#page=2
+# https://www.bsee.gov/sites/bsee.gov/files/2024-04/EI%20259C_Cox_13-OCT-2023_EV2010R.pdf#page=3
 id = "district-010"
-question = "What was the original purpose of the brace that the mechanic was cutting away when he fell from the crane at Eugene Island 259?"
+question = "What should a crew do when a brace turns out to be in the way while they are changing a crane winch?"
 
 [[passages]]
 source_url = "https://www.bsee.gov/sites/bsee.gov/files/2024-04/EI%20259C_Cox_13-OCT-2023_EV2010R.pdf"
 sha256 = "9df725f8d67da3cee7b8aa38f5e488783e7bef57a6252024629cf43faf079758"
 page = 2
-text = "a brace that once supported the exhaust for the muffler piping needed to be removed in order to insert the winch."
+text = "the CM failed to conduct a stop work authority and readdress the Job Safety Analysis when the decision was made to remove the brace."
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/2024-04/EI%20259C_Cox_13-OCT-2023_EV2010R.pdf"
+sha256 = "9df725f8d67da3cee7b8aa38f5e488783e7bef57a6252024629cf43faf079758"
+page = 3
+text = "the CM failed to conduct a stop work authority and readdress the Job Safety Analysis when the decision was made to remove the brace."

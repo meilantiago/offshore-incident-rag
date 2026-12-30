@@ -1,9 +1,16 @@
+# https://www.bsee.gov/sites/bsee.gov/files/2026-10/17-JUL-2026%20GC%20680%20Evacuation.pdf#page=2
 # https://www.bsee.gov/sites/bsee.gov/files/2026-10/17-JUL-2026%20GC%20680%20Evacuation.pdf#page=3
 id = "district-006"
-question = "After the fingertip amputation on the Constitution spar, what did the crew do differently to put the replacement valve in?"
+question = "How should a heavy valve be slung so that it does not swing down when it comes free of the flanges?"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/2026-10/17-JUL-2026%20GC%20680%20Evacuation.pdf"
+sha256 = "6b53fe51423b009384057dab83cb1bf151aeb00edbef2f95a6a8b0ed24194a69"
+page = 2
+text = "the lift plan was drafted to have a strap wrapped around the topmost flange of the valve to minimize motion."
 
 [[passages]]
 source_url = "https://www.bsee.gov/sites/bsee.gov/files/2026-10/17-JUL-2026%20GC%20680%20Evacuation.pdf"
 sha256 = "6b53fe51423b009384057dab83cb1bf151aeb00edbef2f95a6a8b0ed24194a69"
 page = 3
-text = "They also added a second chain fall to assist with the installation of the new valve. The rigger reported this correction added a lot more stability and control to the valve,"
+text = "the other chain fall was attached to the valve with a strap wrapped around the top side flange."

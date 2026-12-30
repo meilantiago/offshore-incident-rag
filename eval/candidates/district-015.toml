@@ -1,9 +1,35 @@
 # https://www.bsee.gov/sites/bsee.gov/files/2023-07/18-FEB-2023%20BP%20MC%20778%20PDQ.pdf#page=2
+# https://www.bsee.gov/sites/bsee.gov/files/2023-07/18-FEB-2023%20BP%20MC%20778%20PDQ.pdf#page=3
+# https://www.bsee.gov/sites/bsee.gov/files/2023-07/18-FEB-2023%20BP%20MC%20778%20PDQ.pdf#page=4
 id = "district-015"
-question = "Had the driller involved in the February 2023 falling pipe stand on Thunder Horse opened the elevators by mistake before?"
+question = "What can happen if the driller opens the elevators before the pipe racking system has hold of the stand?"
 
 [[passages]]
 source_url = "https://www.bsee.gov/sites/bsee.gov/files/2023-07/18-FEB-2023%20BP%20MC%20778%20PDQ.pdf"
 sha256 = "3a4d4cb6a82dae1beda9b96a86b4e2954bc45d1baf89dffc2517afaa70914c62"
 page = 2
-text = "During the interviews, BSEE was informed the Driller had a similar incident on January 3, 2023. The incident involved the Driller inadvertently opening the elevator,"
+text = "The Driller functioned the elevators to the open position. This resulted in the stand of pipe falling towards the port side of the rig floor"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/2023-07/18-FEB-2023%20BP%20MC%20778%20PDQ.pdf"
+sha256 = "3a4d4cb6a82dae1beda9b96a86b4e2954bc45d1baf89dffc2517afaa70914c62"
+page = 3
+text = "Failure to confirm the PRS is holding the drill string before unlatching the elevators will result in dropping stand and injuring personnel."
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/2023-07/18-FEB-2023%20BP%20MC%20778%20PDQ.pdf"
+sha256 = "3a4d4cb6a82dae1beda9b96a86b4e2954bc45d1baf89dffc2517afaa70914c62"
+page = 3
+text = "the Driller did not confirm with the AD that the PRS had secured the stand of pipe before opening the elevators. resulting in a stand of drill pipe being released"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/2023-07/18-FEB-2023%20BP%20MC%20778%20PDQ.pdf"
+sha256 = "3a4d4cb6a82dae1beda9b96a86b4e2954bc45d1baf89dffc2517afaa70914c62"
+page = 4
+text = "Failure to confirm the Pipe Racking System (PRS) is holding the drill string before unlatching the elevators will result in dropping stand and injuring personnel."
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/2023-07/18-FEB-2023%20BP%20MC%20778%20PDQ.pdf"
+sha256 = "3a4d4cb6a82dae1beda9b96a86b4e2954bc45d1baf89dffc2517afaa70914c62"
+page = 4
+text = "Due to the driller functioning the elevators to the open position before the Pipe Racking System (PRS) could secure the stand in the rotary allowed the stand in the rotary to fall across rig floor."

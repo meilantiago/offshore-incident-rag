@@ -4,17 +4,26 @@ Questions proposed for the golden set, waiting for a person to review them. The 
 
 ## How to review a candidate
 1. Open the link in the first lines of the file: it goes to the page of the PDF.
-2. Check that the question makes sense on its own, that the text answers it, and that no other place of the corpus answers it too.
+2. Check the five points of the next section.
 3. **Accept** it: move the file to `eval/golden/` and add, below `question`, `reviewed_by = "…"` and `reviewed_at = 2027-01-10` (a date without quotes). Correct the question or the passages first if needed.
 4. **Reject** it: leave it here, and it is replaced by a question about the next document in the order.
 5. Run `offshore-rag eval check`.
 
+## When to accept a question
+1. Somebody would really ask it when preparing a job or looking for a precedent. This is the most important point.
+2. It is understood without having read the report.
+3. The passage is enough to answer it.
+4. Every passage of the corpus that answers it is listed.
+5. It does not copy the words of the passage.
+
 ## The sample
-Documents were drawn at random, by type: 20 district reports, 15 panel reports and 15 Safety Alerts, from the 573, 35 and 617 stored on 2026-12-30. The order of each type is `md5(seed || source_url)`, with the seed `offshore-incident-rag/spec-004/golden-v1/`. There is one question per document, and the number in the id is the place of the document in the order.
+Documents were drawn at random, by type: 20 district reports, 15 panel reports and 15 Safety Alerts, from the 573, 35 and 617 stored on 2026-12-30. The order of each type is `md5(seed || source_url)`, with the seed `offshore-incident-rag/spec-004/golden-v1/`. The number in the id is the place of the document in the order.
 
 ## Rules for the questions
+- About a situation, a cause or a prevention measure, not about a detail of one accident. No question names a platform, a block, an area or a rig.
 - Drafted from the stored pages of the document, never from the results of `search`.
 - In the words an engineer would use, not in those of the passage.
+- One question per document, answered by one type of document only, so that the results by type can be read apart. When another type also answered a question, the question was changed.
 - Every passage of the corpus that gives the answer is listed. Other places were looked for with text patterns over all the stored pages. That search can miss a place that says the same in other words.
 - No names, telephone numbers or e-mail addresses of people.
 - No headers or numbers of pages or forms inside a passage: `structure_aware` leaves them out of its chunks.

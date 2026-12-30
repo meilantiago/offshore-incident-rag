@@ -1,7 +1,7 @@
 # https://www.bsee.gov/sites/bsee.gov/files/2023-08/BSEE%20Safety%20Alert%20467%20-%20Heat%20Advisory%20-%20Heat%20Related%20Illnesses%20Occurring%20Offshore.pdf#page=3
 # https://www.bsee.gov/sites/bsee.gov/files/2024-07/BSEE%20Safety%20Alert%20486%20-%20Heat%20Advisory.pdf#page=2
 id = "safety-alert-005"
-question = "How long should people rest for every 45 minutes of moderate work when the heat index is 100 degrees?"
+question = "How much rest does a crew doing moderate work need each hour when the heat index is 100 degrees?"
 
 [[passages]]
 source_url = "https://www.bsee.gov/sites/bsee.gov/files/2023-08/BSEE%20Safety%20Alert%20467%20-%20Heat%20Advisory%20-%20Heat%20Related%20Illnesses%20Occurring%20Offshore.pdf"

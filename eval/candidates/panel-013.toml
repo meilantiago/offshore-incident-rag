@@ -1,9 +1,9 @@
-# https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//gi-115-panel-report-final.pdf#page=26
+# https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//gi-115-panel-report-final.pdf#page=38
 id = "panel-013"
-question = "Did people go to their muster stations after the heater treater fire at Grand Isle 115?"
+question = "How small a gap in the gasket of a flame arrestor is enough to let a flame through?"
 
 [[passages]]
 source_url = "https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//gi-115-panel-report-final.pdf"
 sha256 = "1f2e6bcfb133f1ffca07cc793db6856cccdc3490c893e114f501fa5c554ec817"
-page = 26
-text = "Personnel indicated that they heard alarms go off, but they did not muster after the incident, which the PIC said was because everybody was right there, and it was over."
+page = 38
+text = "It was noted that a minimum gap of 1/16 of an inch in the gasket or within the flame arrestor could create a flame path."

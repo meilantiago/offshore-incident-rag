@@ -1,16 +1,23 @@
-# https://www.bsee.gov/sites/bsee.gov/files/panel-investigation/incident-and-investigations/final-report-ss-170-9-23-2014.pdf#page=33
-# https://www.bsee.gov/sites/bsee.gov/files/panel-investigation/incident-and-investigations/final-report-ss-170-9-23-2014.pdf#page=77
+# https://www.bsee.gov/sites/bsee.gov/files/panel-investigation/incident-and-investigations/final-report-ss-170-9-23-2014.pdf#page=59
+# https://www.bsee.gov/sites/bsee.gov/files/panel-investigation/incident-and-investigations/final-report-ss-170-9-23-2014.pdf#page=82
+# https://www.bsee.gov/sites/bsee.gov/files/panel-investigation/incident-and-investigations/final-report-ss-170-9-23-2014.pdf#page=85
 id = "panel-012"
-question = "What wrong connection did the technician find at the Visiplex unit of the cementing skid after the death at Ship Shoal 170?"
+question = "Why might a circuit breaker not trip when an extension cord has a short inside?"
 
 [[passages]]
 source_url = "https://www.bsee.gov/sites/bsee.gov/files/panel-investigation/incident-and-investigations/final-report-ss-170-9-23-2014.pdf"
 sha256 = "289a3030272a6690c6ec5ed40788e32ed2471859e8d8e9fb59d63bfbec1cc6a2"
-page = 33
-text = "The Electronics Maintenance Tech checked the Visiplex unit and found the power input cord leading from the Battery Box to the Visiplex was plugged into the wrong inlet on the Visiplex."
+page = 59
+text = "line-to-ground short did not trip the circuit breaker due to the broken grounding conductor in the extension cord."
 
 [[passages]]
 source_url = "https://www.bsee.gov/sites/bsee.gov/files/panel-investigation/incident-and-investigations/final-report-ss-170-9-23-2014.pdf"
 sha256 = "289a3030272a6690c6ec5ed40788e32ed2471859e8d8e9fb59d63bfbec1cc6a2"
-page = 77
-text = "After the Incident, the power lead for the screens was found to be connected to the wrong screen jack."
+page = 82
+text = "The line-to-ground short did not trip the circuit breaker due to the broken grounding conductor in the extension cord."
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/panel-investigation/incident-and-investigations/final-report-ss-170-9-23-2014.pdf"
+sha256 = "289a3030272a6690c6ec5ed40788e32ed2471859e8d8e9fb59d63bfbec1cc6a2"
+page = 85
+text = "The line-to-ground short did not trip the circuit breaker due to the broken grounding conductor in the extension cord."
