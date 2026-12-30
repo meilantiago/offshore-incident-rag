@@ -1,0 +1,10 @@
+# Thresholds of the evaluation (spec 004).
+
+[significance]
+# A difference between strategies is called significant when its p-value is below this level.
+# It matches the 95% intervals of the report.
+level = 0.05
+
+# The quality threshold goes here: a person sets it after reading the first report on the golden set.
+[retrieval.fixed_words]
+# recall_at_10 =

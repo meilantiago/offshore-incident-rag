@@ -1,6 +1,8 @@
-"""Command line: `offshore-rag db migrate | build-manifest | ingest | rechunk | chunk-report | embed | search | models download`.
+"""Command line: `offshore-rag db migrate | build-manifest | ingest | pin-manifest | rechunk | chunk-report | embed | search |
+models download`.
 
-Exit codes: 0 ok, 3 finished but something is missing (failed documents, chunks without an embedding), 1 fatal.
+Exit codes: 0 ok, 3 finished but something is missing (failed documents, chunks without an embedding, manifest entries
+that could not be pinned), 1 fatal.
 """
 
 from __future__ import annotations
@@ -19,7 +21,7 @@ from offshore_rag.db.migrate import migrate, pending_migrations
 from offshore_rag.ingestion.build import ManifestBuildError, build_manifest
 from offshore_rag.ingestion.chunking import ChunkerConfigError, ChunkerPlan, available_strategies
 from offshore_rag.ingestion.http import FetchError, PoliteClient
-from offshore_rag.ingestion.manifest import ManifestError, load_manifest, write_manifest
+from offshore_rag.ingestion.manifest import ManifestError, load_manifest, pin_hashes, write_manifest
 from offshore_rag.ingestion.pipeline import run_ingest
 from offshore_rag.ingestion.rechunk import run_rechunk
 from offshore_rag.ingestion.report import format_summary, write_report
@@ -169,6 +171,42 @@ def ingest_command() -> None:
     typer.echo(format_summary(report))
     typer.echo(f"Report: {path}")
     raise typer.Exit(EXIT_PARTIAL if report.has_failures else EXIT_OK)
+
+
+@app.command("pin-manifest")
+def pin_manifest_command() -> None:
+    """Record in the manifest the content hash of each stored document."""
+    settings = get_settings()
+    configure_logging(settings.log_format)
+    path = settings.manifest_path
+    try:
+        entries = load_manifest(path)
+    except ManifestError as e:
+        details = "\n".join(f"  - {p}" for p in e.problems)
+        raise fatal(f"invalid manifest {path}; it was not changed:\n{details}") from e
+    with _migrated_database(settings) as conn:
+        try:
+            stored = CorpusStore(conn).document_hashes()
+        except psycopg.Error as e:
+            raise fatal(
+                f"database error during pin-manifest ({settings.describe_database()}): {' '.join(str(e).split())}"
+            ) from e
+    result = pin_hashes(entries, stored)
+    if result.filled:  # otherwise the file keeps its bytes
+        try:
+            write_manifest(result.entries, path)
+        except OSError as e:
+            raise fatal(f"cannot write the manifest {path}: {e}") from e
+    typer.echo(f"Filled {result.filled} hash(es) in {path}")
+    for title, urls in (
+        ("not stored", result.not_stored),
+        ("stored with a hash other than the one in the manifest", result.other_hash),
+    ):
+        if urls:
+            typer.echo(f"Left as they are, {title} ({len(urls)}):")
+            for url in urls:
+                typer.echo(f"  - {url}")
+    raise typer.Exit(EXIT_PARTIAL if result.not_stored or result.other_hash else EXIT_OK)
 
 
 @app.command("rechunk")

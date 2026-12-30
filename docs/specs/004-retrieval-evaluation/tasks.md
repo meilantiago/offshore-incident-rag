@@ -15,13 +15,13 @@ Integration tests need Postgres: `docker compose up -d db` and `TEST_DATABASE_UR
 - Model: sonnet
 - Context: `spec.md#Definitions` `plan.md#Golden files` `plan.md#Thresholds file` `plan.md#Pinned manifest` `plan.md#Package layout` `plan.md#CLI and exit codes`
 
-- [ ] **T02** Golden items and thresholds: loading and validation
+- [x] **T02** Golden items and thresholds: loading and validation
   - AC: AC-004-02, AC-004-08, AC-004-09, AC-004-10, AC-004-11
   - Files: `src/offshore_rag/evaluation/__init__.py`, `src/offshore_rag/evaluation/golden.py`, `src/offshore_rag/evaluation/thresholds.py`, `eval/thresholds.toml` (the significance level only), `tests/unit/test_golden_unit.py`, `tests/unit/test_thresholds.py`
   - Test first: `tests/unit/test_golden_unit.py` — each malformed case of AC-004-02, plus invalid TOML, a wrong type and an unknown key, and all the problems of a set reported together with file and item id; review fields required only for golden items; a passage of 40 words accepted and one of 41 rejected; the content hash ignores comments and line endings and changes with a question. `tests/unit/test_thresholds.py` — level missing or out of range, threshold out of range, unknown key, no threshold set
   - Done when: `python -m pytest tests/unit/test_golden_unit.py tests/unit/test_thresholds.py tests/evaluation/test_repository_files.py -q` and `python scripts/check.py --fast` green
 
-- [ ] **T03** `offshore-rag pin-manifest`
+- [x] **T03** `offshore-rag pin-manifest`
   - AC: AC-004-12
   - Files: `src/offshore_rag/ingestion/manifest.py` (`pin_hashes`), `src/offshore_rag/ingestion/store.py` (hashes by URL), `src/offshore_rag/cli.py`, `tests/unit/test_manifest.py`
   - Test first: `tests/unit/test_manifest.py` — empty hashes filled and every other field equal; an entry that is not stored and one with another hash are returned as such and not changed

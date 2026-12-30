@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
-from offshore_rag.ingestion.manifest import ManifestEntry, ManifestError, load_manifest, write_manifest
+from offshore_rag.ingestion.manifest import ManifestEntry, ManifestError, load_manifest, pin_hashes, write_manifest
 
 
 def _entry(url: str, doc_type: str = "safety_alert") -> dict[str, object]:
@@ -85,3 +86,29 @@ def test_unicode_line_separators_in_titles_round_trip(tmp_path: Path) -> None:
     path = tmp_path / "m.jsonl"
     write_manifest(entries, path)
     assert load_manifest(path) == sorted(entries, key=lambda e: e.source_url)
+
+
+def _pinned(url: str, sha: str | None = None) -> ManifestEntry:
+    return ManifestEntry("panel_report", url, "http://x/l", f"Title of {url}", sha)
+
+
+def test_pin_fills_empty_hashes_and_keeps_every_other_field() -> None:
+    entries = [_pinned("http://x/a.pdf"), _pinned("http://x/b.pdf", ""), _pinned("http://x/c.pdf", "c" * 64)]
+    stored = {"http://x/a.pdf": "a" * 64, "http://x/b.pdf": "b" * 64, "http://x/c.pdf": "c" * 64}
+
+    result = pin_hashes(entries, stored)
+
+    assert result.entries == [replace(e, sha256=stored[e.source_url]) for e in entries]
+    assert (result.filled, result.not_stored, result.other_hash) == (2, [], [])
+
+
+def test_pin_returns_what_it_does_not_change() -> None:
+    entries = [_pinned("http://x/gone.pdf"), _pinned("http://x/other.pdf", "d" * 64), _pinned("http://x/p.pdf", "e")]
+    stored = {"http://x/other.pdf": "a" * 64}
+
+    result = pin_hashes(entries, stored)
+
+    assert result.entries == entries
+    assert result.filled == 0
+    assert result.not_stored == ["http://x/gone.pdf", "http://x/p.pdf"]
+    assert result.other_hash == ["http://x/other.pdf"]

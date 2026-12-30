@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Iterable
-from dataclasses import asdict, dataclass
+from collections.abc import Iterable, Mapping
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -108,3 +108,33 @@ def write_manifest(entries: Iterable[ManifestEntry], path: Path) -> None:
     lines = [json.dumps(asdict(e), sort_keys=True, ensure_ascii=False) + "\n" for e in ordered]
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes("".join(lines).encode("utf-8"))
+
+
+@dataclass(frozen=True)
+class PinResult:
+    entries: list[ManifestEntry]  # every entry, with the empty hashes of the stored documents filled
+    filled: int
+    not_stored: list[str]  # source URLs
+    other_hash: list[str]  # source URLs whose stored document differs from the pinned hash
+
+
+def pin_hashes(entries: Iterable[ManifestEntry], stored: Mapping[str, str]) -> PinResult:
+    """Give each entry without a hash that of its stored document (`stored`: source URL to hash).
+
+    A hash that is already there is never replaced.
+    """
+    pinned: list[ManifestEntry] = []
+    filled = 0
+    not_stored: list[str] = []
+    other_hash: list[str] = []
+    for entry in entries:
+        sha = stored.get(entry.source_url)
+        if sha is None:
+            not_stored.append(entry.source_url)
+        elif not entry.sha256:
+            entry = replace(entry, sha256=sha)
+            filled += 1
+        elif entry.sha256 != sha:
+            other_hash.append(entry.source_url)
+        pinned.append(entry)
+    return PinResult(pinned, filled, not_stored, other_hash)
