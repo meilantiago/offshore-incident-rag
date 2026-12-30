@@ -3,8 +3,8 @@ id: "004"
 title: Retrieval evaluation
 status: approved
 roadmap_refs: ["R2", "brief §3.2", "brief §3.4"]
-approved_hash: sha256:e7ad3715515ce558bf95428e000ad37093d47516f80b23c69e88e3c47c0fc5f2
-approved_at: 2026-12-29
+approved_hash: sha256:627a7dc6c9244a823abad8fd45e72c3620a9266a255a29498dbf870d752c7664
+approved_at: 2026-12-30
 approved_by: Tiagod
 ---
 
