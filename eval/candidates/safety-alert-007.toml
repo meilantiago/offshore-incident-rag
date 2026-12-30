@@ -1,0 +1,9 @@
+# https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/safety/safety-alert-no-17.pdf#page=1
+id = "safety-alert-007"
+question = "What had not been closed off before two welders were burned while a low-pressure system was being returned to service in 1974?"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/safety/safety-alert-no-17.pdf"
+sha256 = "2048f45cad4c70b0472e6608d36689ad0eaa6e11038816a273dd021a97292f01"
+page = 1
+text = "The low-pressure system had been taken out of service and the connecting line to the high-pressure system had been left open-ended."

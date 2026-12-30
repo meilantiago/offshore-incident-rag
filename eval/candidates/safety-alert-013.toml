@@ -1,0 +1,9 @@
+# https://www.bsee.gov/sites/bsee.gov/files/safety-alerts//safety-alert-325-bolt-failures.pdf#page=1
+id = "safety-alert-013"
+question = "In the BOP pressure test reported by a European regulator, how many of the riser package connector bolts broke?"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/safety-alerts//safety-alert-325-bolt-failures.pdf"
+sha256 = "a64848e5e5d7529539c5a79cea613f103973d33f2ec19303e7c0b06fbe5aae33"
+page = 1
+text = "personnel noted that 13 of 20 bolts failed at the LMRP connector."

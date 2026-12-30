@@ -1,0 +1,9 @@
+# https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/safety/safety-alert-no-194.pdf#page=1
+id = "safety-alert-014"
+question = "When does MMS say a job safety analysis should be repeated, after a man died using a handrail as a come-along anchor?"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/safety/safety-alert-no-194.pdf"
+sha256 = "4b9b2970d09f36cd0564644db156c9c5e4244e5784fc3fea14084b49407b8573"
+page = 1
+text = "review the need for a second JSA for any activity (a) for which an initial JSA was performed and (b) whose steps have been modified since the initial JSA had been performed."

@@ -1,0 +1,9 @@
+# https://www.bsee.gov/sites/bsee.gov/files/reports//wc-215-panel-report-mdj06182020s.pdf#page=13
+id = "panel-002"
+question = "What did the scaffold builder do when the pipe cutters at West Cameron 215 complained that they had no room to work?"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/reports//wc-215-panel-report-mdj06182020s.pdf"
+sha256 = "519a5cc2af0239e831d1b9528c6c40af34cacdd25629df3a3a15bdf284856094"
+page = 13
+text = "The scaffolding supervisor, citing to “satisfy the customer” said he called his office to discuss the change after which he lowered the rest of the scaffolding."

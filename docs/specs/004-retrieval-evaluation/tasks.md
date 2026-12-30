@@ -118,7 +118,7 @@ Loose tasks on the workstation, in this order, after H4. Each names who does it.
   - Test first: none (data); the commands are tested in T03 and in specs 001 to 003
   - Done when: `offshore-rag ingest` has run on the full listing and its failures are listed for the PR; `offshore-rag rechunk` and `offshore-rag embed` leave no chunk of either strategy without an embedding; `offshore-rag pin-manifest` has run, and the only entries it lists are documents that could not be downloaded
 
-- [ ] **T14** Sample the documents and draft the candidates
+- [x] **T14** Sample the documents and draft the candidates
   - AC: AC-004-01
   - Who: the main session
   - Context: `spec.md#Data and provenance` `plan.md#Golden files` `plan.md#Real run`

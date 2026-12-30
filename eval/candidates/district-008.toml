@@ -1,0 +1,9 @@
+# https://www.bsee.gov/sites/bsee.gov/files/gi-43ac-gom-shelf-18-aug-2021.pdf#page=2
+id = "district-008"
+question = "What was the crane operator doing with his left hand when the boom was pulled over backwards at Grand Isle 43?"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/gi-43ac-gom-shelf-18-aug-2021.pdf"
+sha256 = "48eeb31a0eae1d2791d00caea9a0bedc7dbd3db35edef73e319755d6b330d431"
+page = 2
+text = "The swing lever was too hot to touch bare-handed from being in direct sunlight, so the CO reached down with his left hand to grab a rag to use as a barrier."

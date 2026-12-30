@@ -1,0 +1,9 @@
+# https://www.bsee.gov/sites/bsee.gov/files/safety-alerts//safety-alert-339-running-of-gas-sensing-line-in-cable-tray-leads-to-fire.pdf#page=1
+id = "safety-alert-002"
+question = "How did a wiring fault above a LACT unit end up making a gas instrument line leak and burn?"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/safety-alerts//safety-alert-339-running-of-gas-sensing-line-in-cable-tray-leads-to-fire.pdf"
+sha256 = "30f50d4ab062f599bdce5a33fbbde1a973ab36bffe9886fc2d53c5d32ed18630"
+page = 1
+text = "The electrical arc extended across the cable tray, which damaged the ¼ inch gas pressure sensing line that ran within the tray. As a result, the gas pressure sensing line began to leak fluid."

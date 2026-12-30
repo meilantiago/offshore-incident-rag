@@ -1,0 +1,9 @@
+# https://www.bsee.gov/sites/bsee.gov/files/mp-283-wt-offshore-08-may-2021.pdf#page=2
+id = "district-007"
+question = "How heavy was the crate that slipped off a hand truck at Main Pass 283, and what distance did it have to be moved?"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/mp-283-wt-offshore-08-may-2021.pdf"
+sha256 = "d4c2f2b499b268d3f7686c132f6dc8ad2adcb064e46be5205f598b42d5cda665"
+page = 2
+text = "attempting to move 100-pound crate 30 feet across the deck grating with a hand dolly to load it into a cargo box."

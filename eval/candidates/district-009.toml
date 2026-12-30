@@ -1,0 +1,16 @@
+# https://www.bsee.gov/sites/bsee.gov/files/ac25-18july2021-exonmobil.pdf#page=2
+# https://www.bsee.gov/sites/bsee.gov/files/ac25-18july2021-exonmobil.pdf#page=3
+id = "district-009"
+question = "Were the links of the other mooring chains on the Hoover Diana spar checked for hardness after one line failed, and did any fall outside the limits?"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/ac25-18july2021-exonmobil.pdf"
+sha256 = "5eaef6b4225695724e3ff54d37defec0490d748fec4d233d3dee758d57a0ecf6"
+page = 2
+text = "ExxonMobil conducted visual inspection and hardness testing on all accessible links from the AC25 SPAR deck to the waterline on the remaining 11 top chains which"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/ac25-18july2021-exonmobil.pdf"
+sha256 = "5eaef6b4225695724e3ff54d37defec0490d748fec4d233d3dee758d57a0ecf6"
+page = 3
+text = "The resulting test results indicated zero out of tolerance readings according to ABS Grade 4 requirements."

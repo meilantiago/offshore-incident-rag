@@ -1,0 +1,16 @@
+# https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//gilda-panel-report-final-12-3-21.pdf#page=10
+# https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//gilda-panel-report-final-12-3-21.pdf#page=17
+id = "panel-006"
+question = "What job had the safety analysis form used for the Platform Gilda floor repair been written for?"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//gilda-panel-report-final-12-3-21.pdf"
+sha256 = "83adf44fe9c3bd0d67e788bc07d3511b631702b68c16ef6b31be631c89cbce3a"
+page = 10
+text = "The crew utilized an incorrect JSA, originally created for “Needle gunning, buffing, and painting.”"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//gilda-panel-report-final-12-3-21.pdf"
+sha256 = "83adf44fe9c3bd0d67e788bc07d3511b631702b68c16ef6b31be631c89cbce3a"
+page = 17
+text = "The investigation revealed the JSA was originally created for the task of “needle gunning, buffing, and painting,” and found the JSA was modified by crossing out this description"

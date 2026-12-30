@@ -1,0 +1,9 @@
+# https://www.bsee.gov/sites/bsee.gov/files/wr-778-chevron-27-jun-2017.pdf#page=2
+id = "district-001"
+question = "How heavy per gallon was the synthetic mud that the Pacific Sharav lost overboard?"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/wr-778-chevron-27-jun-2017.pdf"
+sha256 = "9940fe57ed384af45d7b012bce46d2e0d82da78fb9f77b9ca649f6edce41981f"
+page = 2
+text = "It was determined that 29 barrels of 14.0 pound per gallon (PPG) SBM was discharged into the Gulf of Mexico due to the misalignment of valves by the MSO."

@@ -1,0 +1,9 @@
+# https://www.bsee.gov/sites/bsee.gov/files/panel-investigation/incident-and-investigations/bsee-2012-01.pdf#page=20
+id = "panel-014"
+question = "Why was the helicopter that was already on site no use for the injured roustabout at West Cameron 643?"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/panel-investigation/incident-and-investigations/bsee-2012-01.pdf"
+sha256 = "67db89f2c20c2e28da843c94a948acec3bff438e3b80475a3a92311e0c334623"
+page = 20
+text = "The pilot informed him that the field helicopter could not fly at night, was not equipped to handle injured personnel, and thus could not assist."

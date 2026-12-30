@@ -1,0 +1,9 @@
+# https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/safety/safety-alert-no-172.pdf#page=1
+id = "safety-alert-003"
+question = "What weather change pushed diesel and gas engine exhaust into the air system of the quarters while people slept, in the 1997 alert?"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/safety/safety-alert-no-172.pdf"
+sha256 = "30c34a460c2ebb3fb4afe6b720e12b4a9ab481d0218ac73df014797a0482e62d"
+page = 1
+text = "The high concentration level of CO occurred when wind conditions changed and directed exhaust from diesel and natural gas engines into the quarters' ventilation system."

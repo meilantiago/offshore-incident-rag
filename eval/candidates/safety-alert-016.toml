@@ -1,0 +1,9 @@
+# https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/blowout-prevention/safety-alert-no-127.pdf#page=1
+id = "safety-alert-016"
+question = "What pressure had a blowout preventer retest reached when the threads of a fitting gave way and broke a worker's shin?"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/blowout-prevention/safety-alert-no-127.pdf"
+sha256 = "e235193498b1278c20a09f9e24a298a0c5a1d62a6355bceddac4f4da33caebc9"
+page = 1
+text = "When the pressure reached 4,800 psi, the threads failed between the union and nipple."

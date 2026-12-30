@@ -1,0 +1,15 @@
+# https://www.bsee.gov/sites/bsee.gov/files/incident-statisticssummaries-fatalities/reports/2010-025-pdf.pdf#page=44
+id = "panel-007"
+question = "What did investigators find hard to follow in the drilling contractor's change management policy after the Cajun Express pipe handler death?"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/incident-statisticssummaries-fatalities/reports/2010-025-pdf.pdf"
+sha256 = "cdfa72e52e2667635a663e63d5590d3dd70f40da58881a19394218d5cdcefc23"
+page = 44
+text = "1) the policy is eleven pages, 2) it utilizes all Transocean safety plans, 3) one of three approaches must be selected for assessing a change"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/incident-statisticssummaries-fatalities/reports/2010-025-pdf.pdf"
+sha256 = "cdfa72e52e2667635a663e63d5590d3dd70f40da58881a19394218d5cdcefc23"
+page = 44
+text = "4) the intricate nature of the policy hinders the ability to recognize, assess, and interpret any new hazards associated with the change."

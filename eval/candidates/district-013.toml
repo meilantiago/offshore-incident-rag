@@ -1,0 +1,9 @@
+# https://www.bsee.gov/sites/bsee.gov/files/gc468-hess-06-sep-2018.pdf#page=2
+id = "district-013"
+question = "What did Hess fit in place of its remaining sight glasses following the gas leak at a compressor coalescer on Stampede?"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/gc468-hess-06-sep-2018.pdf"
+sha256 = "e83e5013fd5f81db2e142bc96911c3b823cbbdce8c6d0fea908a4159a9f74157"
+page = 2
+text = "the operator made the decision to replace all other sight glasses (fourteen) with see-thru flanged sight flow indicators."

@@ -1,0 +1,9 @@
+# https://www.bsee.gov/sites/bsee.gov/files/panel-investigation/incident-and-investigations/vr-356-bsee-panel-report.pdf#page=8
+id = "panel-011"
+question = "How often did the driller work the pipe to check that the hole was clean before the Vermilion 356 well kicked?"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/panel-investigation/incident-and-investigations/vr-356-bsee-panel-report.pdf"
+sha256 = "20f5534eb7e50296a930251391435c22ac82b93c943ad8fe1f721f5f878ecb5e"
+page = 8
+text = "while drilling this hole section, he would move the drill pipe in and out of the wellbore every 1000 feet to gauge if it was clean."

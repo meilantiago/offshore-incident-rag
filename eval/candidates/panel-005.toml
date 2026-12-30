@@ -1,0 +1,9 @@
+# https://www.bsee.gov/sites/bsee.gov/files/reports//mc209-report.pdf#page=10
+id = "panel-005"
+question = "What did LLOG think had shifted the pipeline end termination before the Delta House jumper cracked?"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/reports//mc209-report.pdf"
+sha256 = "4274c8fdfef9e5da61dfccef24ffa56e570cdb6799540fdcd129518002720182"
+page = 10
+text = "LLOG concluded this movement resulted from thermal walking of the pipeline. Thermal walking occurs when a pipeline heats and expands as oil from the reservoir flows through the pipeline."

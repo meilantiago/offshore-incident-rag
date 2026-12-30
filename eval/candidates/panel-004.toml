@@ -1,0 +1,9 @@
+# https://www.bsee.gov/sites/bsee.gov/files/reports/blowout-prevention/2008-049-pdf.pdf#page=8
+id = "panel-004"
+question = "What fluid was finally pumped to kill the Eugene Island 28 well after its tubing parted during a workover?"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/reports/blowout-prevention/2008-049-pdf.pdf"
+sha256 = "1f588afa3448772f380f76fe53830606c90d76d09bea57263b1b1600d91550d0"
+page = 8
+text = "The snubbing unit was rigged up and the well was killed by bullheading 15.3 ppg ZnBr."

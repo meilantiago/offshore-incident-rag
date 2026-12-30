@@ -1,0 +1,9 @@
+# https://www.bsee.gov/sites/bsee.gov/files/pl-23-talos-energy-offshore-llc-01-aug-2021.pdf#page=2
+id = "district-014"
+question = "What was the deposit on the heater treater fire tube that burned at South Pelto 23 in 2021, and what was it linked to?"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/pl-23-talos-energy-offshore-llc-01-aug-2021.pdf"
+sha256 = "69951fb9161f784f8949c79b8db3c7a117883a2dfeae628dcdc17ce7d093c6fd"
+page = 2
+text = "After analysis, it was determined to be paraffin related associated with higher temperatures."

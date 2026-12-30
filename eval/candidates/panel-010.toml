@@ -1,0 +1,23 @@
+# https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//kc96-final-panel-report-3-2-2017.pdf#page=22
+# https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//kc96-final-panel-report-3-2-2017.pdf#page=6
+# https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//kc96-final-panel-report-3-2-2017.pdf#page=19
+id = "panel-010"
+question = "What was wrong with the fingerboard latch that dropped onto the pipe stand on the Pacific Santa Ana?"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//kc96-final-panel-report-3-2-2017.pdf"
+sha256 = "dbe1aaf53b5cb7363be8518bfcfc21cd9e4b82aad4d12891caa0e85ff6b3c88e"
+page = 22
+text = "Post incident testing of the latch did show that a faulty seal on the latch cylinder allowed the latch to drop back into the closed position."
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//kc96-final-panel-report-3-2-2017.pdf"
+sha256 = "dbe1aaf53b5cb7363be8518bfcfc21cd9e4b82aad4d12891caa0e85ff6b3c88e"
+page = 6
+text = "The failure of a rod seal located within a lower finger board latch cylinder."
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//kc96-final-panel-report-3-2-2017.pdf"
+sha256 = "dbe1aaf53b5cb7363be8518bfcfc21cd9e4b82aad4d12891caa0e85ff6b3c88e"
+page = 19
+text = "then immediately closed due to a leaking rod seal and pressure building up on the backside of the piston."

@@ -1,0 +1,9 @@
+# https://www.bsee.gov/sites/bsee.gov/files/st-100-talos-07-may-21.pdf#page=2
+id = "district-019"
+question = "Why did the check done before using the crane at South Timbalier 100 miss the broken boom angle limiter?"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/st-100-talos-07-may-21.pdf"
+sha256 = "8d69e827a3eb49ba8229049dcf1ad6099ebf420d763546881aeff598edc4609c"
+page = 2
+text = "Prior to this incident, Talos Energy's Crane Pre-Use Inspection Form did not mention the HAKO so it was not tested before use."

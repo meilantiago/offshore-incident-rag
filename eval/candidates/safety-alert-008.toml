@@ -1,0 +1,9 @@
+# https://www.bsee.gov/sites/bsee.gov/files/safety-alerts//bsee-safety-alert-440-reducing-incidents-through-increasing-training-and-supervision-of-short.pdf#page=2
+id = "safety-alert-008"
+question = "What rate of staff turnover did a deepwater production facility tell BSEE about when it looked at inexperienced workers?"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/safety-alerts//bsee-safety-alert-440-reducing-incidents-through-increasing-training-and-supervision-of-short.pdf"
+sha256 = "a1dcdd69c4e3c5c0a59f6ff7738ff03871f4a77d187de07e50585385ac1ef531"
+page = 2
+text = "Deepwater production facility personnel reported to BSEE that they had experienced a 40% personnel turnover during annual performance reviews in the past two years."

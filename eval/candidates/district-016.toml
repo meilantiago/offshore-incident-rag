@@ -1,0 +1,9 @@
+# https://www.bsee.gov/sites/bsee.gov/files/bs-55eb-cantium-llc-13-oct-2020-v2.pdf#page=3
+id = "district-016"
+question = "When was the Breton Sound 55 platform back on stream after a shrimp boat ran into it?"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/bs-55eb-cantium-llc-13-oct-2020-v2.pdf"
+sha256 = "9767fa537124b8c291c27989f8b280a30bad5138c1f401d32a37fb3d701ea37d"
+page = 3
+text = "to production on 15 October 2020 at 1800 hrs as soon as construction was able to board the structure."

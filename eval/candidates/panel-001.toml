@@ -1,0 +1,9 @@
+# https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//shell-glider-panel-report-gomr-leadership-review-completed-march-2018.pdf#page=11
+id = "panel-001"
+question = "How did the control room explain Glider well 3 shutting itself in, when they opened it again?"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//shell-glider-panel-report-gomr-leadership-review-completed-march-2018.pdf"
+sha256 = "d53c4b55ec0145d5a7921a24f6b0383308cd9f3b8a2eda4afbbc343c2bcaeb2d"
+page = 11
+text = "CROs assumed the well shut in due to a gas slug in the flow line dropping the pressure which would allow the Glider #3 well to flow at a higher rate."
