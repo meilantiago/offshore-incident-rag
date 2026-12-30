@@ -23,10 +23,22 @@ Postgres joins the words of a plain query with AND (`plainto_tsquery`, `websearc
 - C: BM25 through an extension or a separate index. Better ranking, because it weighs rare words more, which Postgres ranking does not do. It needs another database image or a second store, which ADR-0001 rejected.
 
 ### Words joined by a slash or a period
-*Added on 2026-12-29, during the verification of spec 003.* The Postgres parser reads "galley/diner" as a file path and "fell.The" as a host name, and indexes each as one word. In the local corpus 62 words of four or more letters could never be found in `fixed_words`, and "supervisor" matched 1,138 chunks instead of 1,690.
-- A: leave it. The notice of AC-003-08 is then false for those words.
-- **B: separate letters joined by "/" or "."**, in the index and in the query. 5 words are still never found, all of them pieces of URLs or codes. Decimals, dates and fractions do not change.
-- C: separate also letters from digits ("H2S/15MIN"). 1 word is still never found, but "H2S" goes from 59 to 600 chunks because of text printed on every form, and half of its 50 lexical candidates change.
+*Added on 2026-12-29, during the verification of spec 003.* The Postgres parser reads "galley/diner" as a file path and "fell.The" as a host name, and indexes each as one word.
+- A: leave it. The notice of AC-003-08 is then false for the words that appear only like that.
+- B: separate every pair of letters joined by "/" or ".". It breaks abbreviations: "A/C" becomes a search for the letter "c".
+- **C: like B, but two single letters stay together** ("A/C", "p.m.", "U.S."). It also separates a list number from its word ("3.Rosebud") and a slash that follows a space ("REPRESENTATIVE /SUPERVISOR").
+- D: like B, and also letters from digits ("H2S/15MIN"). "H2S" goes from 59 to 600 chunks because of text printed on every form, and half of its 50 lexical candidates change.
+
+Measured on the 5,517 `fixed_words` chunks of the local corpus. A missed word is a word of four or more letters in a chunk that a search for it does not find there.
+
+| | A | B | C |
+|---|---|---|---|
+| Missed words, counted once per chunk | 5,646 | 122 | 45 |
+| Words never found in any chunk | 62 | 5 | 2 |
+| Chunks found for "supervisor" (1,700 contain it) | 1,138 | 1,690 | 1,700 |
+| Chunks found for "A/C" (2 contain it) | 2 | 516 | 2 |
+
+What C still misses is mostly words joined to a number ("1/2-inch", "area.1") and pieces of URLs. "and/or" is now two very common words, so it is not searched.
 
 ### Combining both rankings
 - **A: reciprocal rank fusion (RRF)**, named in the roadmap. Each chunk scores the sum of 1/(60 + rank) over the lists it is in. It needs no comparable scores.
@@ -35,7 +47,7 @@ Postgres joins the words of a plain query with AND (`plainto_tsquery`, `websearc
 ## Decision
 - **Exact vector search** by cosine distance.
 - **Any-word (OR) full-text search** with the `english` configuration, ranked by `ts_rank` without length normalization, because dividing by length would favour the many very short `structure_aware` chunks.
-- **Letters joined by "/" or "." are separated** for full-text search only, in the index and in the query.
+- **Words joined by "/" or "." are separated, and abbreviations of single letters are not** (option C), for full-text search only, in the index and in the query.
 - **RRF with the constant 60**, a common default, equal weights, and ties broken by chunk id.
 
 ## Consequences

@@ -86,7 +86,12 @@ $$;
 
 CREATE FUNCTION split_joined_words(body text) RETURNS text
 LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
-    SELECT regexp_replace(body, '(?<=[[:alpha:]])[/.]+(?=[[:alpha:]])', ' ', 'g')
+    SELECT regexp_replace(body,
+        '(?<=[[:alpha:]]{2})[/.]+(?=[[:alpha:]])'      -- galley/diner, fell.A
+        || '|(?<=[[:alpha:]])[/.]+(?=[[:alpha:]]{2})'  -- a.m.The
+        || '|(?<=[[:digit:]])[.]+(?=[[:alpha:]]{2})'   -- 3.Rosebud
+        || '|(?<![[:alnum:]])/(?=[[:alpha:]]{2})',     -- REPRESENTATIVE /SUPERVISOR
+        ' ', 'g')
 $$;
 
 ALTER TABLE chunks ADD COLUMN search_vector tsvector
@@ -111,7 +116,7 @@ CREATE TABLE chunk_embeddings (
 );
 ```
 - **The `public` schema is named on purpose.** Each integration test runs with a `search_path` that holds only its own schema. Without `WITH SCHEMA public`, the first test would install the extension inside its schema and delete it at the end. Queries therefore use `public.vector` and `OPERATOR(public.<=>)`. Adding `public` to the tests' `search_path` is not an option: `.env.example` points the tests at the same database as the real corpus.
-- `split_joined_words` serves full-text search only. The embedded, reranked, stored and displayed texts do not change, so neither does the text form of the embeddings.
+- `split_joined_words` leaves single letters together ("A/C", "p.m.", "U.S.", "M/V"), because a loose letter matches unrelated chunks. It serves full-text search only. The embedded, reranked, stored and displayed texts do not change, so neither does the text form of the embeddings.
 - The generated column rewrites `chunks` once and fills the full-text index for the stored corpus. `ingest` and `rechunk` keep working, because their `COPY` names its columns.
 - There is no vector index (ADR-0005).
 - `tests/unit/test_migrate.py` lists the migrations by name and is updated with this one.
@@ -220,7 +225,7 @@ Before the PR, `embed` and a few searches run with the real models on the local 
 - **Cut chunks.** 43 of 5,517 `fixed_words` chunks (0.8%) and 14 of 10,774 `structure_aware` chunks (0.1%) exceed 512 tokens, counted with the real model (ADR-0004). They are listed.
 - **Latency on a CPU.** Reranking 50 chunks may take seconds. Every stage is timed, and `SEARCH_CANDIDATES` and `SEARCH_RERANK` reduce the work.
 - **Lexical ranking without word rarity**, and any-word matching that rarely comes back empty (ADR-0005).
-- **Words joined to a number.** `split_joined_words` only separates letters from letters, so in "H2S/15MIN" neither part is found on its own. Separating those too would match "H2S" with text printed on every form (ADR-0005).
+- **Words joined to a number.** Most stay joined ("H2S/15MIN", "1/2-inch", "area.1"), so their parts are not found on their own. Separating "H2S/15MIN" would match "H2S" with text printed on every form (ADR-0005).
 - **Identifiers split by the Postgres parser.** "SS-209" may be read as "ss" and "-209". Whole identifiers in the same form still match, because query and chunk are parsed the same way; other spellings may not.
 - **Doubles hide real model behaviour.** The `llm` test and the local run cover it; CI does not.
 - **Table rewrite.** The migration locks `chunks` while it fills the new column. That is acceptable for a single-user database of this size.
