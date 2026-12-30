@@ -77,9 +77,14 @@ Criteria that rest on a resolved question name it.
   - an unreachable database, or a schema that is missing or not fully migrated, named without the password (as in AC-003-12);
   - an empty corpus, or a strategy with no chunks, no embeddings, embeddings of another configuration, or **embeddings for only some of its chunks**. In the last case `search` gives results with a warning (AC-003-10), but a metric over a partial search would be wrong;
   - an embedding or reranking model that cannot be loaded or fails while running, on any question (as in AC-003-11);
-  - a file `eval/thresholds.toml` that is missing or malformed, or has no significance level.
+  - a file `eval/thresholds.toml` that is missing or malformed, or has no significance level;
+  - a corpus manifest that is missing or malformed, because the report has to say which of its documents are not stored (AC-004-10);
+  - a chunk of a golden document whose text is not in the stored pages, because passages could not be located in that chunk set.
 - **AC-004-10** — Given the same golden set, corpus and settings, when the evaluation runs twice, then every metric, interval and p-value is the same in both reports. Each report identifies what it measured: the content hash of the golden set, the number of documents and a fingerprint of the corpus, the documents of the manifest that are not stored (question 9), the parameters of each strategy, the embedding configuration, the reranking model, the search settings, the code version, the random seed and the number of resamples. It also has the date, the duration and the time per search stage. It names the golden items by id and does not repeat their questions, and neither do the logs.
 - **AC-004-11** — Given a quality threshold for recall@10 in `eval/thresholds.toml`, when the evaluation runs, then the report shows the threshold, the measured value with its interval, and whether the value reaches it. With no quality threshold set, it says that none is set. The result does not change the exit code: turning it into a gate is R4 (question 8). An incomplete report (AC-004-03) says that it cannot be used to set or check a threshold.
+- **AC-004-12** — Given a manifest and a corpus ingested from it, when the operator runs the command that records the hashes, then every entry without a hash whose document is stored gets the content hash of that document, and nothing else in the file changes. A second run leaves the file byte-identical.
+  - Entries whose document is not stored, and entries that already have a different hash, are left as they are and listed, and the command exits with code 3. With none of those it exits with code 0.
+  - With a missing or malformed manifest, or a database that is unreachable or not migrated, it exits with the fatal code and does not touch the file.
 
 ## Refusal and constitution §5
 The evaluation answers no question, so it has nothing to refuse. Semantic search always returns a nearest passage, so for a question without support every result is wrong by definition, and recall has no meaning. Whether the system then refuses can only be measured when something decides to refuse (R3), and that metric is R4. AC-004-08 keeps such questions out of the retrieval figures and visible in the report.
@@ -146,7 +151,7 @@ The golden set is committed **before** the first run, so that nobody adjusts the
 **What the first set can show.** With 50 questions, the 95% interval of a yes/no measure is at worst about ±14 points. For such a measure, a two-sided sign test only goes below 0.05 if at least six questions change, all in the same direction. Smaller differences will read as "not shown".
 
 ## Inputs for the plan
-- `build-manifest` leaves the hash of each entry empty. The plan decides how the hashes of the stored documents reach the committed manifest.
+- `build-manifest` leaves the hash of each entry empty. AC-004-12 adds the command that fills them.
 - The paired test, the number of resamples and the format of the golden set files.
 - `search` takes as many candidates as the larger of `SEARCH_CANDIDATES` and the requested limit. Asking for more results than candidates therefore changes the ranking itself. The evaluation has to read its results without measuring a different search.
 - Models should be loaded once per run and not once per question.
