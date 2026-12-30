@@ -4,7 +4,7 @@ Small, ordered tasks grouped in milestones. Each milestone is one invocation of 
 
 Integration tests need Postgres: `docker compose up -d db` and `TEST_DATABASE_URL` set (see `.env.example`). No task before T13 needs the real models or the real corpus. T13 to T16 are loose tasks outside the milestones, because each one waits for the user.
 
-- [ ] **T01** Red acceptance tests and evaluation test support
+- [x] **T01** Red acceptance tests and evaluation test support
   - AC: AC-004-01, AC-004-02, AC-004-03, AC-004-04, AC-004-05, AC-004-06, AC-004-07, AC-004-08, AC-004-09, AC-004-10, AC-004-11, AC-004-12
   - Files: `tests/evaluation/__init__.py`, `tests/evaluation/conftest.py`, `tests/evaluation/test_pin_manifest.py` (AC-004-12), `tests/evaluation/test_eval_check.py` (AC-004-01 and the check in AC-004-02, AC-004-03), `tests/evaluation/test_repository_files.py` (the committed golden set and thresholds, AC-004-02), `tests/evaluation/test_eval_metrics.py` (AC-004-04, AC-004-05), `tests/evaluation/test_eval_comparison.py` (AC-004-06), `tests/evaluation/test_eval_losses.py` (AC-004-07, AC-004-08), `tests/evaluation/test_eval_errors.py` (AC-004-09 and the evaluation in AC-004-02, AC-004-03), `tests/evaluation/test_eval_report.py` (AC-004-10, AC-004-11), `tests/support/evaluation.py` (item files, thresholds, manifest, documents with pages and chosen cuts)
   - Test first: the tests themselves, written by `test-writer` from the spec, `plan.md#Contracts` and `plan.md#Test strategy`. Every question is invented and about the fixtures
@@ -95,6 +95,16 @@ Integration tests need Postgres: `docker compose up -d db` and `TEST_DATABASE_UR
   - Files: `src/offshore_rag/cli.py`, `tests/unit/test_cli_eval.py`, `README.md` (the three commands, with no quality figure yet), `docs/adr/0006-retrieval-evaluation-method.md` (accepted, with the approval date of the spec)
   - Test first: `tests/unit/test_cli_eval.py` — exit codes 0, 1 and 3; no report file after a fatal error; no question in the logs; output redirected with a non-UTF-8 encoding does not fail
   - Done when: `python -m pytest tests/unit/test_cli_eval.py tests/evaluation -q` and `python scripts/check.py --all` green
+
+### Details settled with the acceptance tests
+The plan left these open. They change no criterion.
+- `load_items(path, *, reviewed)` and `load_thresholds(path)` take the path; the commands pass the fixed ones. A level of 0 or 1 is rejected.
+- Report: `duration_ms` at the top level is the total time of the run (AC-004-10). The keys of `recall_at_10_by_stage` are `lexical`, `semantic`, `fused` and `reranked`. The metric keys are `recall_at_5`, `recall_at_10`, `mrr_at_10` and `recall_at_equal_text`.
+- `found_ranks` has the real rank, also beyond 10, and `null` for a passage that is never found. `missed[].passage` counts from 1. `median_words_first_10` is the median over the questions of the total words of their first ten results.
+- `manifest_not_stored` and `stored_not_in_manifest` are lists of source URLs. A document stored with a hash other than the pinned one is only in the first.
+- `zero_width_interval` is about the metrics and stages of a whole strategy and names them. An interval of one document type does not trigger it, because a type with one question always has zero width.
+- With an incomplete report, `threshold.reached` is `null` and `threshold_not_applicable` appears, whether or not a threshold is set.
+- An item with one passage that does not match is left out whole and listed once.
 
 ## Corpus, golden set and first report
 Loose tasks on the workstation, in this order, after H4. Each names who does it. Green gates do not show that they were done: the PR states the result of each one.
