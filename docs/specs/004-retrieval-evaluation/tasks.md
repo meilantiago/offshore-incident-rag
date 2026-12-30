@@ -133,7 +133,7 @@ Loose tasks on the workstation, in this order, after H4. Each names who does it.
   - Test first: none (data)
   - Done when: `offshore-rag eval check` exits with 0 and `python -m pytest tests/evaluation/test_repository_files.py -q` is green, with the golden set committed before any run of `offshore-rag eval retrieval` on it
 
-- [ ] **T16** First evaluation, threshold and measured figures
+- [x] **T16** First evaluation, threshold and measured figures
   - AC: AC-004-04, AC-004-06, AC-004-07, AC-004-11
   - Who: the main session runs the evaluation; **the user** sets the threshold in `eval/thresholds.toml`
   - Context: `plan.md#Real run` `plan.md#Report format` `plan.md#Risks`

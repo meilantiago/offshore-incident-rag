@@ -96,7 +96,7 @@ Two settings, in the environment or in `.env`:
 | `SEARCH_RERANK` | `true` | Reorder the fused candidates with the cross-encoder. `false` leaves the order of the fusion. |
 | `SEARCH_CANDIDATES` | `50` | How many candidates each of the two searches contributes before the fusion (at least 1). |
 
-How good the results are has not been measured yet. The commands of the next section do it, and they need a reviewed golden set, which this repository does not have yet.
+How good the results are is measured in the next section.
 
 ## Evaluation of the search
 
@@ -109,13 +109,14 @@ offshore-rag eval check eval/candidates
 offshore-rag eval retrieval           # measure, print a summary and write a report
 ```
 
-Run them from the root of the repository. They read these files:
+Run them from the root of the repository. They use these files:
 
 | Path | Content |
 |---|---|
 | `eval/golden/` | The golden set, one TOML file per question. A person reviews every item. |
 | `eval/candidates/` | Proposed questions, waiting for that review. The evaluation never uses them. |
-| `eval/thresholds.toml` | The significance level of the comparison, and the quality threshold once a person sets one. |
+| `eval/thresholds.toml` | The significance level of the comparison, and the quality threshold, set by a person. |
+| `eval/reports/` | The reports that support the figures of this README. |
 | `corpus/manifest.jsonl` | The documents that the corpus should have. The report lists the ones that are not stored. |
 
 `eval retrieval` needs the models, and embeddings for every chunk of both strategies. It uses `SEARCH_RERANK` and `SEARCH_CANDIDATES` as `search` does. Each run writes a new `data/reports/retrieval-eval-<UTC timestamp>.json` with:
@@ -132,6 +133,24 @@ Run them from the root of the repository. They read these files:
 | `eval retrieval` | complete report | report without the items that no longer match | fatal, and no report is written |
 
 A quality threshold that is not reached does not change the exit code.
+
+### Measured results
+
+First measurement, on 2026-12-30: 50 reviewed questions (20 on district reports, 15 on panel reports, 15 on Safety Alerts) over 1,225 stored documents, with the default settings. Means over the questions, with their 95% interval:
+
+| Metric | `fixed_words` (default) | `structure_aware` |
+|---|---|---|
+| recall@5 | 0.751 [0.641, 0.851] | 0.683 [0.572, 0.786] |
+| recall@10 | 0.831 [0.737, 0.912] | 0.729 [0.621, 0.830] |
+| MRR@10 | 0.698 [0.593, 0.799] | 0.634 [0.522, 0.745] |
+| recall at equal text (2,500 words) | 0.831 [0.737, 0.912] | 0.786 [0.689, 0.873] |
+
+- The evaluation did not show a difference between the strategies in recall at equal text, the metric that decides the comparison: -0.045 [-0.140, +0.047], p = 0.377. That does not mean that they are equal: with 50 questions only a large difference can be shown.
+- The quality threshold is a recall@10 of 0.736 for `fixed_words`, and it is reached.
+- The questions were drafted by an agent from a random sample of the documents and accepted by a person. They ask for facts that a few passages answer. Questions that ask for every incident of a kind are not measured.
+- 22 documents of the manifest could not be downloaded, so they are not in the measured corpus.
+
+The figures are from [`eval/reports/retrieval-eval-20261230T175358.452285Z.json`](eval/reports/retrieval-eval-20261230T175358.452285Z.json).
 
 ## Data
 
