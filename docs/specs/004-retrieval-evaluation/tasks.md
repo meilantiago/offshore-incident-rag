@@ -152,6 +152,14 @@ Confirmed findings from `/sdd-verify`, as loose T90+ tasks. Each may carry its o
   - Context: `plan.md#Passage matching`
   - Why: H2 followed the first version of the plan, which searched after the start of the previous chunk. Chunk 5 of `cox-wd-109-cox-a-06-apr-2022.pdf` repeats a sentence of chunk 4 and was placed inside it, so a quote that joins it to the text around it could be a false miss. It is 1 of 10,774 `structure_aware` chunks.
 
+- [ ] **T93** The passages of the new `panel-007` are corrected (medium, low effect on the figures; found by `reviewer` and `eval-auditor`)
+  - AC: AC-004-01, AC-004-04
+  - Who: the main session drafts the list in `eval/candidates/`; **the user** reviews it and puts it in `eval/golden/`; the main session measures again
+  - Files: `eval/candidates/panel-007.toml`, `eval/candidates/README.md`, `eval/golden/panel-007.toml` (the user), `eval/reports/`, `README.md`
+  - Test first: none (data)
+  - Done when: `offshore-rag eval check` exits with 0 with 50 questions; `offshore-rag eval retrieval` has run on the committed set, its report is in `eval/reports/`, and every figure in the README is in that report; `python scripts/check.py --all` green
+  - Why: a sentence of page 44 gives the answer and was not listed; the passage about the Wilden pump is cut by the end of the page and does not answer alone. The question does not change, and the threshold stays at 0.736.
+
 - [x] **T92** `panel-007` does not list every passage that answers it (medium, found by `eval-auditor`)
   - AC: AC-004-01, AC-004-04
   - Who: the main session drafts the replacement in `eval/candidates/`; **the user** reviews it and puts it in `eval/golden/`; the main session measures again

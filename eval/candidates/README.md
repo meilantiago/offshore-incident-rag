@@ -33,7 +33,7 @@ Documents were drawn at random, by type: 20 district reports, 15 panel reports a
 - Safety Alert 1 of the order (No. 458): the panel report on the same event repeats its facts on several pages, so its passages could not be listed with certainty. Replaced by number 16.
 
 ## Questions replaced after the review
-- `panel-007`: the verification of the spec found that Safety Alert 288 is about the same accident and answers the first question too, and that one of its passages is also on two pages that were not listed. The new question is about the same report, and only that report answers it. A first replacement, about losing sight of the signalman, was not accepted by the reviewer.
+- `panel-007`: the verification of the spec found that Safety Alert 288 is about the same accident and answers the first question too, and that one of its passages is also on two pages that were not listed. The new question is about the same report, and only that report answers it. A first replacement, about losing sight of the signalman, was not accepted by the reviewer. The second check of the accepted one found a sentence of page 44 that was not listed, and a passage cut by the end of the page that is not enough on its own: the first takes the place of the second.
 
 ## Order of the documents
 The first 40 of each type (all 35 panel reports). **Q** marks the ones with a question.
