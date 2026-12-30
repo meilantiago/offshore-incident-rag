@@ -1,23 +1,43 @@
-# https://www.bsee.gov/sites/bsee.gov/files/incident-statisticssummaries-fatalities/reports/2010-025-pdf.pdf#page=21
-# https://www.bsee.gov/sites/bsee.gov/files/incident-statisticssummaries-fatalities/reports/2010-025-pdf.pdf#page=23
-# https://www.bsee.gov/sites/bsee.gov/files/incident-statisticssummaries-fatalities/reports/2010-025-pdf.pdf#page=39
+# https://www.bsee.gov/sites/bsee.gov/files/incident-statisticssummaries-fatalities/reports/2010-025-pdf.pdf#page=36
+# https://www.bsee.gov/sites/bsee.gov/files/incident-statisticssummaries-fatalities/reports/2010-025-pdf.pdf#page=37
+# https://www.bsee.gov/sites/bsee.gov/files/incident-statisticssummaries-fatalities/reports/2010-025-pdf.pdf#page=41
+# https://www.bsee.gov/sites/bsee.gov/files/incident-statisticssummaries-fatalities/reports/2010-025-pdf.pdf#page=44
+# https://www.bsee.gov/sites/bsee.gov/files/incident-statisticssummaries-fatalities/reports/2010-025-pdf.pdf#page=45
 id = "panel-007"
-question = "When can a crane operator go on with a lift after losing sight of the signalman?"
+question = "Why would people stand under a moving pipe handler on a hot day?"
 
 [[passages]]
 source_url = "https://www.bsee.gov/sites/bsee.gov/files/incident-statisticssummaries-fatalities/reports/2010-025-pdf.pdf"
 sha256 = "cdfa72e52e2667635a663e63d5590d3dd70f40da58881a19394218d5cdcefc23"
-page = 21
-text = "If the Crane Operator cannot see the Banksman at any time when the load is being moved, he must immediately interrupt the operation and only resume when he has re-established visual contact with the Banksman”."
+page = 36
+text = "the strong-back area was sometimes used for shaded coverage, and that people did not take seriously the moving hazard of the pipe handler."
 
 [[passages]]
 source_url = "https://www.bsee.gov/sites/bsee.gov/files/incident-statisticssummaries-fatalities/reports/2010-025-pdf.pdf"
 sha256 = "cdfa72e52e2667635a663e63d5590d3dd70f40da58881a19394218d5cdcefc23"
-page = 23
-text = "If the Crane Operator cannot see the Banksman at any time when the load is being moved, he must immediately interrupt the operation and only resume when he has re\uFFFEestablished visual contact with the Banksman”."
+page = 37
+text = "the strong-back area was often used as shade due to the high ambient temperature."
 
 [[passages]]
 source_url = "https://www.bsee.gov/sites/bsee.gov/files/incident-statisticssummaries-fatalities/reports/2010-025-pdf.pdf"
 sha256 = "cdfa72e52e2667635a663e63d5590d3dd70f40da58881a19394218d5cdcefc23"
-page = 39
-text = "If the Crane Operator cannot see the Banksman at any time when the load is being moved, he must immediately interrupt the operation and only resume when he has re-established visual contact with the Banksman”."
+page = 41
+text = "Roustabout 3 indicated that the strong-back area had been used by personnel for shade and in the past had also seen personnel standing under the strong-back watching the pipe handler pass very close to them."
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/incident-statisticssummaries-fatalities/reports/2010-025-pdf.pdf"
+sha256 = "cdfa72e52e2667635a663e63d5590d3dd70f40da58881a19394218d5cdcefc23"
+page = 44
+text = "the Spotter was working in direct sunlight on a hot day and repeatedly moved in and out of the shaded trolley area after the sun came up."
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/incident-statisticssummaries-fatalities/reports/2010-025-pdf.pdf"
+sha256 = "cdfa72e52e2667635a663e63d5590d3dd70f40da58881a19394218d5cdcefc23"
+page = 44
+text = "the Spotter utilized the Wilden pump as a shaded rest area with"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/incident-statisticssummaries-fatalities/reports/2010-025-pdf.pdf"
+sha256 = "cdfa72e52e2667635a663e63d5590d3dd70f40da58881a19394218d5cdcefc23"
+page = 45
+text = "because the Spotter repeatedly moved into the shaded area of the trolley system across the pipe handler’s traversing path when he was not assisting the Operator."
