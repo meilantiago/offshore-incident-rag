@@ -1,4 +1,4 @@
-"""Golden passages against the stored corpus (AC-004-01, AC-004-03, AC-004-05, AC-004-07; tasks T05 and T06)."""
+"""Golden passages against the stored corpus (AC-004-01, AC-004-03, AC-004-05, AC-004-07; tasks T05, T06 and T90)."""
 
 from __future__ import annotations
 
@@ -123,8 +123,11 @@ def test_document_type_of_an_item() -> None:
 LETTERS = "a b c d e f g h i j k l"
 
 
-def _chunk(chunk_id: int, text: str, *, document: GoldenDocument, strategy: str = FIXED, page: int = 1) -> GoldenChunk:
-    return GoldenChunk(chunk_id, document.id, document.source_url, strategy, chunk_id, page, page, text)
+def _chunk(
+    chunk_id: int, text: str, *, document: GoldenDocument, strategy: str = FIXED, page: int = 1, overlap: int = 0
+) -> GoldenChunk:
+    params = {"overlap": overlap} if strategy == FIXED else {}
+    return GoldenChunk(chunk_id, document.id, document.source_url, strategy, params, chunk_id, page, page, text)
 
 
 def _occurrences(text: str, document: GoldenDocument, *, page: int = 1) -> tuple[Occurrence, ...]:
@@ -132,18 +135,20 @@ def _occurrences(text: str, document: GoldenDocument, *, page: int = 1) -> tuple
     return item.passages[0]
 
 
-def _rank(text: str, cuts: Sequence[str], results: Sequence[int], *, page: str = LETTERS) -> int | None:
+def _rank(
+    text: str, cuts: Sequence[str], results: Sequence[int], *, page: str = LETTERS, overlap: int = 0
+) -> int | None:
     """The rank of a passage in the results, which are numbers of the chunks of `cuts`, from 1."""
     document = _document([page])
-    chunks = [_chunk(n, cut, document=document) for n, cut in enumerate(cuts, start=1)]
+    chunks = [_chunk(n, cut, document=document, overlap=overlap) for n, cut in enumerate(cuts, start=1)]
     return found_rank(_occurrences(text, document), results, chunk_positions([document], chunks)[FIXED])
 
 
 def test_whole_in_one_chunk_is_found_at_the_first_such_chunk() -> None:
     cuts = ["a b c d e", "d e f g h", "i j k l"]  # "d e" is whole in the first two
 
-    assert _rank("d e", cuts, [3, 2, 1]) == 2
-    assert _rank("d e", cuts, [1, 2, 3]) == 1
+    assert _rank("d e", cuts, [3, 2, 1], overlap=2) == 2
+    assert _rank("d e", cuts, [1, 2, 3], overlap=2) == 1
 
 
 def test_split_between_two_chunks_is_found_when_the_second_part_arrives() -> None:
@@ -154,7 +159,7 @@ def test_split_between_two_chunks_is_found_when_the_second_part_arrives() -> Non
 
 
 def test_parts_in_overlapping_chunks_add_up() -> None:
-    assert _rank("b c d e f g", ["a b c d e", "d e f g h", "i j k l"], [1, 3, 2]) == 3
+    assert _rank("b c d e f g", ["a b c d e", "d e f g h", "i j k l"], [1, 3, 2], overlap=2) == 3
 
 
 def test_a_part_that_is_missing_means_not_found() -> None:
@@ -174,6 +179,13 @@ def test_parts_of_two_occurrences_do_not_add_up() -> None:
     assert _rank("lamp stayed on", cuts, [1, 4], page=page) is None
     assert _rank("lamp stayed on", cuts, [1, 4, 3], page=page) == 3  # the second occurrence is complete
     assert _rank("lamp stayed on", cuts, [1, 4, 2, 3], page=page) == 3  # the first one is
+
+
+def test_a_chunk_that_repeats_words_of_the_previous_one_holds_its_own() -> None:
+    page = "x stop the pump y stop the pump z"
+    cuts = ["x stop the pump y", "stop the pump", "z"]
+
+    assert _rank("y stop the pump z", cuts, [1, 2, 3], page=page) == 3
 
 
 def test_a_word_removed_by_a_strategy_means_not_found_only_in_it() -> None:
@@ -227,11 +239,15 @@ def test_store_reads_the_quoted_files_at_every_url_with_their_chunks(postgres: P
             "INSERT INTO pages (document_id, page_number, text, char_count, image_only) VALUES (%s, 1, %s, 1, false)",
             (document_id, LETTERS),
         )
-        for strategy, ordinal, text in ((STRUCTURE, 0, LETTERS), (FIXED, 1, "g h i j k l"), (FIXED, 0, "a b c d e f")):
+        for strategy, params, ordinal, text in (
+            (STRUCTURE, '{"size_cap": 250}', 0, LETTERS),
+            (FIXED, '{"size": 6, "overlap": 0}', 1, "g h i j k l"),
+            (FIXED, '{"size": 6, "overlap": 0}', 0, "a b c d e f"),
+        ):
             postgres.conn.execute(
                 "INSERT INTO chunks (document_id, chunker, chunker_params, ordinal, page_start, page_end, text, "
-                "char_count, word_count) VALUES (%s, %s, '{}', %s, 1, 1, %s, 1, 1)",
-                (document_id, strategy, ordinal, text),
+                "char_count, word_count) VALUES (%s, %s, %s::jsonb, %s, 1, 1, %s, 1, 1)",
+                (document_id, strategy, params, ordinal, text),
             )
     store = EvaluationStore(postgres.conn)
     item = _item(_passage("f g"), _passage("a b", url="https://example.test/c.pdf", sha=SHA_A))
@@ -246,5 +262,7 @@ def test_store_reads_the_quoted_files_at_every_url_with_their_chunks(postgres: P
     assert [p.text for d in documents for p in d.pages] == [LETTERS, LETTERS]
     in_order = [(FIXED, 0), (FIXED, 1), (STRUCTURE, 0)]
     assert [(c.source_url, c.chunker, c.ordinal) for c in chunks] == [(u, *c) for u in (URL_A, URL_B) for c in in_order]
+    params_of = {FIXED: {"size": 6, "overlap": 0}, STRUCTURE: {"size_cap": 250}}
+    assert all(c.chunker_params == params_of[c.chunker] for c in chunks)
     fixed = chunk_positions(documents, chunks)[FIXED]
     assert found_rank(_occurrences("f g", documents[0]), [c.id for c in chunks if c.chunker == FIXED], fixed) == 2

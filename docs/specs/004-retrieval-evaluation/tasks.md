@@ -144,7 +144,7 @@ Loose tasks on the workstation, in this order, after H4. Each names who does it.
 ## Verification fixes
 Confirmed findings from `/sdd-verify`, as loose T90+ tasks. Each may carry its own `Context`.
 
-- [ ] **T90** A chunk is located after the end of the previous one (done before H3)
+- [x] **T90** A chunk is located after the end of the previous one (done before H3)
   - AC: AC-004-05
   - Files: `src/offshore_rag/ingestion/word_stream.py`, `src/offshore_rag/evaluation/store.py` (chunk parameters), `tests/unit/test_word_stream.py`, `tests/unit/test_matching.py`
   - Test first: `tests/unit/test_word_stream.py` — without overlap, a chunk whose text is also inside the previous chunk is placed after it; with overlap, chunks that share words keep their places, and one shorter than the overlap is still located; two chunks with the same text get different places

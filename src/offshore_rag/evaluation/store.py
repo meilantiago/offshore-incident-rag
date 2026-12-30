@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Collection
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -31,6 +31,7 @@ class GoldenChunk:
     document_id: int
     source_url: str
     chunker: str
+    chunker_params: Mapping[str, Any]
     ordinal: int
     page_start: int
     page_end: int
@@ -57,8 +58,8 @@ class EvaluationStore:
     def chunks(self, document_ids: Collection[int]) -> list[GoldenChunk]:
         """The chunks of these documents in every strategy, by document, strategy and ordinal."""
         rows = self._conn.execute(
-            "SELECT c.id, c.document_id, d.source_url, c.chunker, c.ordinal, c.page_start, c.page_end, c.text "
-            "FROM chunks c JOIN documents d ON d.id = c.document_id WHERE c.document_id = ANY(%s) "
+            "SELECT c.id, c.document_id, d.source_url, c.chunker, c.chunker_params, c.ordinal, c.page_start, "
+            "c.page_end, c.text FROM chunks c JOIN documents d ON d.id = c.document_id WHERE c.document_id = ANY(%s) "
             "ORDER BY c.document_id, c.chunker, c.ordinal",
             (list(document_ids),),
         ).fetchall()

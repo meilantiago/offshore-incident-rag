@@ -1,11 +1,14 @@
-"""Locating chunks in the words of their pages (AC-004-05, AC-004-09; task T04)."""
+"""Locating chunks in the words of their pages (AC-004-05, AC-004-09; tasks T04 and T90)."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from typing import Any
 
 import pytest
 
+from offshore_rag.ingestion.chunking import FixedWordChunker
 from offshore_rag.ingestion.pdf import PageText
 from offshore_rag.ingestion.structure import detect_structure
 from offshore_rag.ingestion.structure_aware import StructureAwareChunker
@@ -35,6 +38,7 @@ class Chunk:
     page_end: int = 1
     chunker: str = FIXED
     source_url: str = URL
+    chunker_params: Mapping[str, Any] = field(default_factory=dict)
 
 
 def _stream(pages: list[PageText], strategy: str = FIXED) -> WordStream:
@@ -89,10 +93,52 @@ def test_chunks_with_the_same_text_get_different_positions() -> None:
     assert _positions(stream, *same) == [[(1, 0), (1, 1), (1, 2)], [(1, 3), (1, 4), (1, 5)]]
 
 
+def _overlapping(overlap: int, *texts: str) -> list[Chunk]:
+    return [Chunk(text, 1, i, chunker_params={"size": 250, "overlap": overlap}) for i, text in enumerate(texts)]
+
+
 def test_overlapping_chunks_are_located() -> None:
     stream = _stream(PLAIN_PAGES)
 
-    assert locate_chunks(stream, [Chunk("one two three", 1, 0), Chunk("two three four five", 1, 1)]) == [(0, 2), (1, 4)]
+    assert locate_chunks(stream, _overlapping(2, "one two three", "two three four five")) == [(0, 2), (1, 4)]
+
+
+def test_without_overlap_a_chunk_repeated_inside_the_previous_one_is_placed_after_it() -> None:
+    stream = _stream([PageText(1, "x stop the pump y stop the pump z", False)])
+    texts = ["x stop the pump y", "stop the pump", "z"]
+    expected = [(0, 4), (5, 7), (8, 8)]
+
+    assert locate_chunks(stream, [Chunk(text, 1, i) for i, text in enumerate(texts)]) == expected
+    assert locate_chunks(stream, _overlapping(0, *texts)) == expected
+
+
+def test_with_overlap_a_chunk_is_not_placed_before_the_shared_words() -> None:
+    stream = _stream([PageText(1, "a b a b a b a b c", False)])
+
+    assert locate_chunks(stream, _overlapping(2, "a b a b a b", "a b a b c")) == [(0, 5), (4, 8)]
+    assert locate_chunks(stream, _overlapping(2, "a b a b a b", "a b")) == [(0, 5), (4, 5)]
+
+
+def test_chunks_shorter_than_the_overlap_are_located_after_the_start_of_the_previous_one() -> None:
+    stream = _stream([PageText(1, "stop now stop now go", False)])
+
+    assert locate_chunks(stream, _overlapping(40, "stop now", "stop now", "go")) == [(0, 1), (2, 3), (4, 4)]
+
+
+def test_chunks_of_the_fixed_chunker_keep_their_places_in_a_repetitive_text() -> None:
+    chunker = FixedWordChunker(size=5, overlap=2)
+    pages = [PageText(1, "no " * 14, False)]
+    chunks = [
+        Chunk(d.text, d.page_start, d.ordinal, d.page_end, chunker_params=chunker.params)
+        for d in chunker.chunk(pages, "district_report")
+    ]
+
+    assert locate_chunks(_stream(pages), chunks) == [(0, 4), (3, 7), (6, 10), (9, 13)]
+
+
+def test_a_chunk_that_is_only_inside_the_previous_one_is_an_error_without_overlap() -> None:
+    with pytest.raises(ChunkLocationError):
+        locate_chunks(_stream(PLAIN_PAGES), [Chunk("one two three", 1, 0), Chunk("two three", 1, 1)])
 
 
 def test_chunks_of_the_real_chunker_are_located_in_order() -> None:

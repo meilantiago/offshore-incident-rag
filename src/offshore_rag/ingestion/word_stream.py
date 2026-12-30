@@ -8,9 +8,9 @@ that page, which counts the removed words too, so positions of different strateg
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Any, Protocol
 
 from offshore_rag.ingestion.pdf import PageText
 from offshore_rag.ingestion.structure import DocumentStructure, Line
@@ -28,6 +28,9 @@ class PlacedChunk(Protocol):
 
     @property
     def chunker(self) -> str: ...
+
+    @property
+    def chunker_params(self) -> Mapping[str, Any]: ...
 
     @property
     def ordinal(self) -> int: ...
@@ -85,12 +88,18 @@ def word_stream(pages: Sequence[PageText], structure: DocumentStructure | None, 
 def locate_chunks(stream: WordStream, chunks: Sequence[PlacedChunk]) -> list[tuple[int, int]]:
     """The first and last index in the stream of each chunk of one set, given in ordinal order.
 
-    Each chunk is searched from the first word of its `page_start` and after the start of the previous chunk, so two
-    chunks with the same text get different places. Raises `ChunkLocationError` on the first one that is not found.
+    Each chunk is searched from the first word of its `page_start` and after the end of the previous chunk, minus the
+    `overlap` of its parameters (none if they have no such key), but always after the start of the previous one: a chunk
+    can be shorter than the overlap. So two chunks with the same text get different places, and a chunk whose text is
+    also inside the previous one is not placed there. Raises `ChunkLocationError` on the first one that is not found.
     """
     spans: list[tuple[int, int]] = []
+    after = 0
     for chunk in chunks:
-        after = spans[-1][0] + 1 if spans else 0
+        overlap: int = chunk.chunker_params.get("overlap", 0)
+        if spans:
+            first, last = spans[-1]
+            after = max(first + 1, last + 1 - overlap)
         spans.append(_locate(stream, chunk, after))
     return spans
 
