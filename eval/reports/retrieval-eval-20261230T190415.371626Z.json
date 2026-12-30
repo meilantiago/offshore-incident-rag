@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-30T18:41:08.983231+00:00",
-  "duration_ms": 285422.2,
+  "generated_at": "2026-12-30T19:04:15.371626+00:00",
+  "duration_ms": 214912.1,
   "complete": true,
   "notices": [
     {
@@ -14,7 +14,7 @@
   ],
   "measured": {
     "golden_set": {
-      "sha256": "ab770bd8804a59bbcbfa756b3cac7a436795d50dc62c69c397fba771d2ce2938",
+      "sha256": "3804ea639735d9c9def01569c32f874d156895375418fbb336936dcf2662be8e",
       "items": 50,
       "evaluated": 50,
       "unsupported": 0
@@ -78,7 +78,7 @@
     },
     "code": {
       "version": "0.0.1",
-      "commit": "d652e7518ce09fb2718b53fb943b11d37f8c2a4f",
+      "commit": "f1be054ea60fcd18bf5e548a9cacab1b6a7ce6a2",
       "modified": false
     },
     "statistics": {
@@ -93,9 +93,9 @@
     "fixed_words": {
       "metrics": {
         "recall_at_5": {
-          "mean": 0.7523333333333333,
-          "low": 0.643,
-          "high": 0.8523333333333334,
+          "mean": 0.749,
+          "low": 0.64,
+          "high": 0.849,
           "questions": 50
         },
         "recall_at_10": {
@@ -139,21 +139,21 @@
       },
       "recall_at_10_by_stage": {
         "lexical": {
-          "mean": 0.6086666666666667,
-          "low": 0.4886666666666667,
-          "high": 0.725,
+          "mean": 0.6053333333333333,
+          "low": 0.48533333333333334,
+          "high": 0.72,
           "questions": 50
         },
         "semantic": {
-          "mean": 0.702,
-          "low": 0.5836666666666667,
-          "high": 0.8103333333333333,
+          "mean": 0.6986666666666667,
+          "low": 0.58,
+          "high": 0.8086666666666666,
           "questions": 50
         },
         "fused": {
-          "mean": 0.6953333333333334,
-          "low": 0.5803333333333334,
-          "high": 0.8016666666666666,
+          "mean": 0.692,
+          "low": 0.5773333333333334,
+          "high": 0.7983333333333333,
           "questions": 50
         },
         "reranked": {
@@ -833,7 +833,7 @@
             2,
             3,
             1,
-            1,
+            6,
             null
           ],
           "first_results": [
@@ -1285,11 +1285,11 @@
         }
       ],
       "durations_ms": {
-        "query_embedding": 1041.9,
-        "lexical": 5818.9,
-        "semantic": 814.9,
-        "fusion": 7.6,
-        "reranking": 126914.9
+        "query_embedding": 769.9,
+        "lexical": 5343.7,
+        "semantic": 728.2,
+        "fusion": 6.7,
+        "reranking": 106379.1
       }
     },
     "structure_aware": {
@@ -2517,11 +2517,11 @@
         }
       ],
       "durations_ms": {
-        "query_embedding": 937.4,
-        "lexical": 4951.8,
-        "semantic": 1053.1,
-        "fusion": 7.6,
-        "reranking": 103277.0
+        "query_embedding": 765.5,
+        "lexical": 4495.2,
+        "semantic": 1008.2,
+        "fusion": 7.2,
+        "reranking": 85362.5
       }
     }
   },

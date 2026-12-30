@@ -152,7 +152,7 @@ Confirmed findings from `/sdd-verify`, as loose T90+ tasks. Each may carry its o
   - Context: `plan.md#Passage matching`
   - Why: H2 followed the first version of the plan, which searched after the start of the previous chunk. Chunk 5 of `cox-wd-109-cox-a-06-apr-2022.pdf` repeats a sentence of chunk 4 and was placed inside it, so a quote that joins it to the text around it could be a false miss. It is 1 of 10,774 `structure_aware` chunks.
 
-- [ ] **T93** The passages of the new `panel-007` are corrected (medium, low effect on the figures; found by `reviewer` and `eval-auditor`)
+- [x] **T93** The passages of the new `panel-007` are corrected (medium, low effect on the figures; found by `reviewer` and `eval-auditor`)
   - AC: AC-004-01, AC-004-04
   - Who: the main session drafts the list in `eval/candidates/`; **the user** reviews it and puts it in `eval/golden/`; the main session measures again
   - Files: `eval/candidates/panel-007.toml`, `eval/candidates/README.md`, `eval/golden/panel-007.toml` (the user), `eval/reports/`, `README.md`
