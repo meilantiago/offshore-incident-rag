@@ -3,7 +3,7 @@ id: "003"
 title: Hybrid retrieval
 status: approved
 roadmap_refs: ["R2", "brief §3.2", "brief §1"]
-approved_hash: sha256:4dfa22041375183bb6992bf507186f8f81a0677948c01e24b7281385d9c68171
+approved_hash: sha256:013edb168a558e23af209f32796be6eb5eaaf694d1cbde559a42444075ada1c8
 approved_at: 2026-12-29
 approved_by: Tiagod
 ---

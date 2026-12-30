@@ -7,4 +7,4 @@ States: see [docs/workflow.md](../workflow.md#spec-states).
 |---|---|---|---|---|
 | [001](001-corpus-ingestion/spec.md) | Corpus ingestion | done | 12/12 | 19/19 |
 | [002](002-structure-aware-chunking/spec.md) | Structure-aware chunking | done | 13/13 | 14/14 |
-| [003](003-hybrid-retrieval/spec.md) | Hybrid retrieval | stale | 12/12 | 17/18 |
+| [003](003-hybrid-retrieval/spec.md) | Hybrid retrieval | in-progress | 12/12 | 17/18 |
