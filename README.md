@@ -96,7 +96,42 @@ Two settings, in the environment or in `.env`:
 | `SEARCH_RERANK` | `true` | Reorder the fused candidates with the cross-encoder. `false` leaves the order of the fusion. |
 | `SEARCH_CANDIDATES` | `50` | How many candidates each of the two searches contributes before the fusion (at least 1). |
 
-How good the results are has not been measured yet: that needs an evaluation set, which comes in a later spec.
+How good the results are has not been measured yet. The commands of the next section do it, and they need a reviewed golden set, which this repository does not have yet.
+
+## Evaluation of the search
+
+`eval retrieval` measures `search` on the golden set: questions with the passages of the reports that answer them, reviewed by a person. It compares the `fixed_words` and `structure_aware` strategies on the same questions. The method is in [ADR-0006](docs/adr/0006-retrieval-evaluation-method.md).
+
+```bash
+offshore-rag pin-manifest             # record in the corpus manifest the content hash of each stored document
+offshore-rag eval check               # are the golden items well formed, and are their passages in the stored corpus?
+offshore-rag eval check eval/candidates
+offshore-rag eval retrieval           # measure, print a summary and write a report
+```
+
+Run them from the root of the repository. They read these files:
+
+| Path | Content |
+|---|---|
+| `eval/golden/` | The golden set, one TOML file per question. A person reviews every item. |
+| `eval/candidates/` | Proposed questions, waiting for that review. The evaluation never uses them. |
+| `eval/thresholds.toml` | The significance level of the comparison, and the quality threshold once a person sets one. |
+| `corpus/manifest.jsonl` | The documents that the corpus should have. The report lists the ones that are not stored. |
+
+`eval retrieval` needs the models, and embeddings for every chunk of both strategies. It uses `SEARCH_RERANK` and `SEARCH_CANDIDATES` as `search` does. Each run writes a new `data/reports/retrieval-eval-<UTC timestamp>.json` with:
+
+- recall@5, recall@10, MRR@10 and recall at equal text (the first 2,500 words of results), each with its 95% bootstrap interval;
+- the difference between the strategies, with an exact paired test;
+- the search stage and the cause of each passage that was not found;
+- what was measured: golden set, corpus, models, settings and commit.
+
+| Command | 0 | 3 | 1 |
+|---|---|---|---|
+| `pin-manifest` | every entry has the hash of its stored document | some entries are not stored or have another hash | fatal, and the manifest is not changed |
+| `eval check` | every item matches the corpus | some items do not match, each listed with its cause | fatal |
+| `eval retrieval` | complete report | report without the items that no longer match | fatal, and no report is written |
+
+A quality threshold that is not reached does not change the exit code.
 
 ## Data
 

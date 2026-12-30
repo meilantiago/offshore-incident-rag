@@ -1,5 +1,5 @@
 """Command line: `offshore-rag db migrate | build-manifest | ingest | pin-manifest | rechunk | chunk-report | embed | search |
-eval check | models download`.
+eval check | eval retrieval | models download`.
 
 Exit codes: 0 ok, 3 finished but something is missing (failed documents, chunks without an embedding, manifest entries
 that could not be pinned, golden items that do not match the corpus), 1 fatal.
@@ -10,6 +10,7 @@ from __future__ import annotations
 import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -20,7 +21,19 @@ from offshore_rag.config import Settings, get_settings
 from offshore_rag.db.connection import DatabaseUnavailable, connect
 from offshore_rag.db.migrate import migrate, pending_migrations
 from offshore_rag.evaluation.golden import GoldenSetError, load_items
-from offshore_rag.evaluation.run import EvaluationError, run_check
+from offshore_rag.evaluation.report import (
+    EvaluationReport,
+    code_version,
+    format_evaluation_summary,
+    write_evaluation_report,
+)
+from offshore_rag.evaluation.run import (
+    EvaluationError,
+    SearchSettings,
+    load_inputs,
+    run_check,
+    run_retrieval_evaluation,
+)
 from offshore_rag.evaluation.store import EvaluationStore
 from offshore_rag.ingestion.build import ManifestBuildError, build_manifest
 from offshore_rag.ingestion.chunking import ChunkerConfigError, ChunkerPlan, available_strategies
@@ -49,7 +62,10 @@ EXIT_OK = 0
 EXIT_FATAL = 1
 EXIT_PARTIAL = 3
 
-GOLDEN_DIR = Path("eval/golden")  # relative to the working directory, like `data/`
+# Relative to the working directory, like `data/`.
+GOLDEN_DIR = Path("eval/golden")
+CANDIDATES_DIR = Path("eval/candidates")
+THRESHOLDS_PATH = Path("eval/thresholds.toml")
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help="Offshore incident corpus tools.")
 db_app = typer.Typer(no_args_is_help=True, help="Database commands.")
@@ -63,6 +79,14 @@ app.add_typer(eval_app, name="eval")
 def fatal(message: str) -> typer.Exit:
     typer.echo(f"error: {message}", err=True)
     return typer.Exit(EXIT_FATAL)
+
+
+def _write_stdout_as_utf8() -> None:
+    """A redirected output on Windows has an encoding that rejects characters of the reports and of item ids."""
+    # The type is not checked, because there the console log format replaces the stream with a colorama wrapper, which
+    # forwards the method.
+    if (reconfigure := getattr(sys.stdout, "reconfigure", None)) is not None:
+        reconfigure(encoding="utf-8")
 
 
 @db_app.command("migrate")
@@ -320,10 +344,7 @@ def search_command(
             raise fatal(
                 f"database error during search ({settings.describe_database()}): {' '.join(str(e).split())}"
             ) from e
-    # A redirected output on Windows has an encoding that rejects characters of the reports. The type is not checked,
-    # because there the console log format replaces the stream with a colorama wrapper, which forwards the method.
-    if (reconfigure := getattr(sys.stdout, "reconfigure", None)) is not None:
-        reconfigure(encoding="utf-8")
+    _write_stdout_as_utf8()
     typer.echo(format_json(response) if as_json else format_text(response))
     raise typer.Exit(EXIT_PARTIAL if response.partial else EXIT_OK)
 
@@ -351,5 +372,47 @@ def eval_check_command(
             raise fatal(
                 f"database error during eval check ({settings.describe_database()}): {' '.join(str(e).split())}"
             ) from e
+    _write_stdout_as_utf8()
     typer.echo(summary.format())
     raise typer.Exit(EXIT_PARTIAL if summary.mismatches else EXIT_OK)
+
+
+@eval_app.command("retrieval")
+def eval_retrieval_command() -> None:
+    """Measure the results of `search` on the golden set, compare the strategies and write a report."""
+    settings = get_settings()
+    configure_logging(settings.log_format)
+    # 1. The files of the evaluation are validated before any database access.
+    try:
+        inputs = load_inputs(
+            golden=GOLDEN_DIR, candidates=CANDIDATES_DIR, thresholds=THRESHOLDS_PATH, manifest=settings.manifest_path
+        )
+    except EvaluationError as e:
+        raise fatal(str(e)) from e
+    code = code_version()  # before the run, which is long enough for a commit in the middle of it
+    # 2. The report is written only after everything has been measured.
+    with _migrated_database(settings) as conn:
+        try:
+            evaluation = run_retrieval_evaluation(
+                EvaluationStore(conn),
+                RetrievalStore(conn),
+                inputs,
+                SearchSettings(rerank=settings.search_rerank, candidates=settings.search_candidates),
+                models.load_embedder,
+                models.load_reranker,
+            )
+        except (EvaluationError, CoverageError, ModelError) as e:
+            raise fatal(str(e)) from e
+        except psycopg.Error as e:
+            raise fatal(
+                f"database error during eval retrieval ({settings.describe_database()}): {' '.join(str(e).split())}"
+            ) from e
+    report = EvaluationReport(evaluation, code, generated_at=datetime.now(UTC))
+    try:
+        path = write_evaluation_report(report, settings.data_dir)
+    except OSError as e:
+        raise fatal(f"cannot write the report under {settings.data_dir}: {e}") from e
+    _write_stdout_as_utf8()
+    typer.echo(format_evaluation_summary(report))
+    typer.echo(f"Report: {path}")
+    raise typer.Exit(EXIT_OK if report.complete else EXIT_PARTIAL)

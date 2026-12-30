@@ -78,19 +78,19 @@ Integration tests need Postgres: `docker compose up -d db` and `TEST_DATABASE_UR
 - Model: opus
 - Context: `spec.md#Definitions` `plan.md#Shared ranking` `plan.md#Metrics` `plan.md#Statistics` `plan.md#Evaluation run` `plan.md#Thresholds file` `plan.md#Package layout` `plan.md#CLI and exit codes` `plan.md#Report format`
 
-- [ ] **T10** `run_retrieval_evaluation`
+- [x] **T10** `run_retrieval_evaluation`
   - AC: AC-004-03, AC-004-04, AC-004-07, AC-004-08, AC-004-09
   - Files: `src/offshore_rag/evaluation/run.py`, `src/offshore_rag/evaluation/store.py` (fingerprint and strategy parameters), `tests/unit/test_eval_run.py`
   - Test first: `tests/unit/test_eval_run.py` — order of the checks, with no model loaded before they all pass; each model loaded once; an item that does not match is left out of both strategies; one chunk without an embedding is fatal; a model failure names the item id and not the question
   - Done when: `python -m pytest tests/unit/test_eval_run.py -q` and `python scripts/check.py --fast` green
 
-- [ ] **T11** Report, notices and summary
+- [x] **T11** Report, notices and summary
   - AC: AC-004-03, AC-004-04, AC-004-06, AC-004-07, AC-004-08, AC-004-10, AC-004-11
   - Files: `src/offshore_rag/evaluation/report.py`, `tests/unit/test_eval_report_unit.py`
   - Test first: `tests/unit/test_eval_report_unit.py` — the JSON has the shape of the plan; each notice under its condition; threshold below, equal, above and not set, and not applied to an incomplete report; a comparison that is not significant never says "equal"; commit and modified flag from a checkout, and `null` outside one; no question in the JSON or the summary
   - Done when: `python -m pytest tests/unit/test_eval_report_unit.py -q` and `python scripts/check.py --fast` green
 
-- [ ] **T12** `offshore-rag eval retrieval`, README and ADR status
+- [x] **T12** `offshore-rag eval retrieval`, README and ADR status
   - AC: AC-004-02, AC-004-03, AC-004-04, AC-004-05, AC-004-06, AC-004-07, AC-004-08, AC-004-09, AC-004-10, AC-004-11
   - Files: `src/offshore_rag/cli.py`, `tests/unit/test_cli_eval.py`, `README.md` (the three commands, with no quality figure yet), `docs/adr/0006-retrieval-evaluation-method.md` (accepted, with the approval date of the spec)
   - Test first: `tests/unit/test_cli_eval.py` — exit codes 0, 1 and 3; no report file after a fatal error; no question in the logs; output redirected with a non-UTF-8 encoding does not fail

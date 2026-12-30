@@ -184,7 +184,7 @@ def run_search(
     config = current_config()
     with store.snapshot():
         coverage = store.coverage(request.strategy, config)
-        _check_coverage(coverage, request.strategy, config)
+        check_coverage(coverage, request.strategy, config)
         with timed("model_load"):
             embedder = load_embedder(models.EMBEDDING_MODEL)
             reranker = load_reranker(models.RERANK_MODEL) if request.rerank else None
@@ -228,7 +228,8 @@ def run_search(
     return response
 
 
-def _check_coverage(coverage: Coverage, strategy: str, config: EmbeddingConfig) -> None:
+def check_coverage(coverage: Coverage, strategy: str, config: EmbeddingConfig) -> None:
+    """Raises `CoverageError` if the strategy cannot be searched at all."""
     if coverage.documents == 0:
         raise CoverageError("the corpus is empty; run `offshore-rag ingest` first")
     if coverage.chunks == 0:

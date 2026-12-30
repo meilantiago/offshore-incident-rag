@@ -1,9 +1,9 @@
 # ADR-0006: Retrieval evaluation: quoted passages, bootstrap by question, exact sign-flip test
 
-- **Status:** proposed
+- **Status:** accepted (2026-12-30, with spec 004)
 - **Date:** 2026-12-29
 - **Originating spec:** 004
-- **Decided by:** Tiago Meilan (pending)
+- **Decided by:** Tiago Meilan
 
 ## Context
 Constitution §6 asks for a frozen golden set, a bootstrap confidence interval on every metric and a paired test for every comparison. It does not say how relevance is recorded, which interval, or which test. Specs 004 and 005 and roadmap item R4 will use the same answers, and changing them later makes old figures impossible to compare.
