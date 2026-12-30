@@ -55,19 +55,19 @@ Integration tests need Postgres: `docker compose up -d db` and `TEST_DATABASE_UR
 - Model: opus
 - Context: `spec.md#Definitions` `plan.md#Shared ranking` `plan.md#Metrics` `plan.md#Statistics` `plan.md#Package layout` `docs/adr/0006-retrieval-evaluation-method.md#Decision`
 
-- [ ] **T07** Bootstrap interval and exact sign-flip test
+- [x] **T07** Bootstrap interval and exact sign-flip test
   - AC: AC-004-04, AC-004-06, AC-004-10
   - Files: `src/offshore_rag/evaluation/stats.py`, `tests/unit/test_eval_stats.py`
   - Test first: `tests/unit/test_eval_stats.py` — the same seed gives the same interval; equal scores give zero width; the interval of a known case; the p-value equal to full enumeration on small random sets of fractions; 2/64 for six equal changes; 1 when all the differences are zero; the sign of the difference does not change the p-value
   - Done when: `python -m pytest tests/unit/test_eval_stats.py -q` and `python scripts/check.py --fast` green
 
-- [ ] **T08** `run_search` split into `find_candidates` and `order_candidates`
+- [x] **T08** `run_search` split into `find_candidates` and `order_candidates`
   - AC: AC-004-04
   - Files: `src/offshore_rag/retrieval/search.py`, `tests/unit/test_shared_ranking.py`
   - Test first: `tests/unit/test_shared_ranking.py` — both functions give the order of `run_search` for the same request, with reranking on and off; the first ten results are the same with the limit at 10 and at `SEARCH_CANDIDATES`
   - Done when: `python -m pytest tests/unit/test_shared_ranking.py tests/unit/test_search_unit.py tests/unit/test_search_output.py tests/unit/test_cli_search.py tests/retrieval -q` green, with the existing files unchanged, and `python scripts/check.py --fast` green
 
-- [ ] **T09** Metrics per question and causes of a miss
+- [x] **T09** Metrics per question and causes of a miss
   - AC: AC-004-04, AC-004-05, AC-004-06, AC-004-07
   - Files: `src/offshore_rag/evaluation/metrics.py`, `tests/unit/test_eval_metrics_unit.py`
   - Test first: `tests/unit/test_eval_metrics_unit.py` — hand-worked recall and MRR with several passages, found at 10 and at 11, and none found; equal text stops at the first result that does not fit and notes when the results run out; each cause, a passage cut by the fusion included; a question with passages of several document types
