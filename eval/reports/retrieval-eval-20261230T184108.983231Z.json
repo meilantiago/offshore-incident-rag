@@ -1,0 +1,2564 @@
+{
+  "generated_at": "2026-12-30T18:41:08.983231+00:00",
+  "duration_ms": 285422.2,
+  "complete": true,
+  "notices": [
+    {
+      "code": "multi_incident_not_measured",
+      "message": "Questions that ask for every incident of a kind are not measured: the golden set has only questions that a few passages answer."
+    },
+    {
+      "code": "no_difference_shown",
+      "message": "The evaluation did not show a difference between the strategies in recall at equal text (2500 words): p = 0.3566, and the level is 0.05. That does not mean that they are equal: with this number of questions only a large difference can be shown."
+    }
+  ],
+  "measured": {
+    "golden_set": {
+      "sha256": "ab770bd8804a59bbcbfa756b3cac7a436795d50dc62c69c397fba771d2ce2938",
+      "items": 50,
+      "evaluated": 50,
+      "unsupported": 0
+    },
+    "corpus": {
+      "documents": 1225,
+      "fingerprint": "6763898147beb931d9cfca2384843755e795ad171092eea109aa6978de583594",
+      "manifest_not_stored": [
+        "https://bsee_prod.opengov.ibmcloud.com/sites/bsee.gov/files/eb-160-fieldwood-5-feb-2016.pdf",
+        "https://bsee_prod.opengov.ibmcloud.com/sites/bsee.gov/files/gc-596-union-oil-company-of-califonia-07-jan-2016.pdf",
+        "https://bsee_prod.opengov.ibmcloud.com/sites/bsee.gov/files/gc-640-chevron-19-may-2016.pdf",
+        "https://bsee_prod.opengov.ibmcloud.com/sites/bsee.gov/files/gi-47-gom-shelf-llc-15-jan-2016.pdf",
+        "https://bsee_prod.opengov.ibmcloud.com/sites/bsee.gov/files/hi-a-573-b-fieldwood-energy-28-aug-2016.pdf",
+        "https://bsee_prod.opengov.ibmcloud.com/sites/bsee.gov/files/mc-471-llog-exploration-30-jan-2016.pdf",
+        "https://bsee_prod.opengov.ibmcloud.com/sites/bsee.gov/files/wc-144-fieldwood-energy-01-jan-2016.pdf",
+        "https://bsee_prod.opengov.ibmcloud.com/sites/bsee.gov/files/wd-73-energy-xxi-gom-03-may-2016.pdf",
+        "https://bsee_prod.opengov.ibmcloud.com/sites/bsee.gov/files/wr-508-shell-offshore-27-nov-2015.pdf",
+        "https://connect.bsee.gov/sites/bsee.gov/files/ew-826-05jul2020.pdf",
+        "https://doibsee.prod.acquia-sites.com/sites/bsee.gov/files/ac-857-shell-29-oct-21.pdf",
+        "https://www.bsee.gov/sites/bsee_prod.opengov.ibmcloud.com/files/incident-summaries/incident-and-investigations/13-apr-shell-wr508-fire-dmapproved-edited-sanitized.pdf",
+        "https://www.bsee.gov/sites/bsee_prod.opengov.ibmcloud.com/files/incident-summaries/incident-and-investigations/ac_857_shell_offshore_25_may_2016.pdf",
+        "https://www.bsee.gov/sites/bsee_prod.opengov.ibmcloud.com/files/incident-summaries/incident-and-investigations/gb_669_anadarko_05_apr_2016.pdf",
+        "https://www.bsee.gov/sites/bsee_prod.opengov.ibmcloud.com/files/incident-summaries/incident-and-investigations/gc654_bhp_billiton_20-mar-2016.pdf",
+        "https://www.bsee.gov/sites/bsee_prod.opengov.ibmcloud.com/files/incident-summaries/incident-and-investigations/hi-117_castex_13-feb-2016-publish.pdf",
+        "https://www.bsee.gov/sites/bsee_prod.opengov.ibmcloud.com/files/incident-summaries/incident-and-investigations/hi_a351_energyxxi_gom_14-feb-2016.pdf",
+        "https://www.bsee.gov/sites/bsee_prod.opengov.ibmcloud.com/files/incident-summaries/incident-and-investigations/kc_96_chevron_02_may_2016.pdf",
+        "https://www.bsee.gov/sites/bsee_prod.opengov.ibmcloud.com/files/incident-summaries/incident-and-investigations/mc_778_bp_exploration_03_mar_2016.pdf",
+        "https://www.bsee.gov/sites/bsee_prod.opengov.ibmcloud.com/files/incident-summaries/incident-and-investigations/mc_895_llog_exploration_05_may_2016.pdf",
+        "https://www.bsee.gov/sites/bsee_prod.opengov.ibmcloud.com/files/incident-summaries/incident-and-investigations/wc_130b_fieldwood_energy_13_may_2016.pdf",
+        "https://www.bsee.gov/sites/bsee_prod.opengov.ibmcloud.com/files/incident-summaries/incident-and-investigations/wc_616_tarpon_operating_31_may_2016.pdf"
+      ],
+      "stored_not_in_manifest": []
+    },
+    "strategies": {
+      "fixed_words": [
+        {
+          "size": 250,
+          "overlap": 40
+        }
+      ],
+      "structure_aware": [
+        {
+          "version": 2,
+          "size_cap": 250
+        }
+      ]
+    },
+    "embedding": {
+      "model": "BAAI/bge-small-en-v1.5",
+      "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+      "text_form": "label+text/1"
+    },
+    "reranker": {
+      "model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+      "revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a"
+    },
+    "search": {
+      "rerank": true,
+      "candidates": 50,
+      "rrf_constant": 60
+    },
+    "code": {
+      "version": "0.0.1",
+      "commit": "d652e7518ce09fb2718b53fb943b11d37f8c2a4f",
+      "modified": false
+    },
+    "statistics": {
+      "seed": 0,
+      "resamples": 10000,
+      "confidence": 0.95,
+      "equal_text_words": 2500
+    }
+  },
+  "left_out": [],
+  "strategies": {
+    "fixed_words": {
+      "metrics": {
+        "recall_at_5": {
+          "mean": 0.7523333333333333,
+          "low": 0.643,
+          "high": 0.8523333333333334,
+          "questions": 50
+        },
+        "recall_at_10": {
+          "mean": 0.8323333333333334,
+          "low": 0.739,
+          "high": 0.9146666666666666,
+          "questions": 50
+        },
+        "mrr_at_10": {
+          "mean": 0.6975793650793651,
+          "low": 0.592936507936508,
+          "high": 0.7991666666666667,
+          "questions": 50
+        },
+        "recall_at_equal_text": {
+          "mean": 0.8323333333333334,
+          "low": 0.739,
+          "high": 0.9146666666666666,
+          "questions": 50
+        }
+      },
+      "recall_at_10_by_doc_type": {
+        "safety_alert": {
+          "mean": 0.8833333333333333,
+          "low": 0.7333333333333333,
+          "high": 1.0,
+          "questions": 15
+        },
+        "panel_report": {
+          "mean": 0.8277777777777777,
+          "low": 0.6611111111111111,
+          "high": 0.9555555555555556,
+          "questions": 15
+        },
+        "district_report": {
+          "mean": 0.7975,
+          "low": 0.6425,
+          "high": 0.9375,
+          "questions": 20
+        }
+      },
+      "recall_at_10_by_stage": {
+        "lexical": {
+          "mean": 0.6086666666666667,
+          "low": 0.4886666666666667,
+          "high": 0.725,
+          "questions": 50
+        },
+        "semantic": {
+          "mean": 0.702,
+          "low": 0.5836666666666667,
+          "high": 0.8103333333333333,
+          "questions": 50
+        },
+        "fused": {
+          "mean": 0.6953333333333334,
+          "low": 0.5803333333333334,
+          "high": 0.8016666666666666,
+          "questions": 50
+        },
+        "reranked": {
+          "mean": 0.8323333333333334,
+          "low": 0.739,
+          "high": 0.9146666666666666,
+          "questions": 50
+        }
+      },
+      "missed": [
+        {
+          "id": "district-010",
+          "passage": 1,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        },
+        {
+          "id": "district-014",
+          "passage": 1,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        },
+        {
+          "id": "district-015",
+          "passage": 1,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        },
+        {
+          "id": "district-015",
+          "passage": 2,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        },
+        {
+          "id": "district-015",
+          "passage": 4,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        },
+        {
+          "id": "district-015",
+          "passage": 5,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        },
+        {
+          "id": "district-016",
+          "passage": 1,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        },
+        {
+          "id": "district-019",
+          "passage": 1,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        },
+        {
+          "id": "district-019",
+          "passage": 2,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        },
+        {
+          "id": "district-019",
+          "passage": 3,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        },
+        {
+          "id": "district-020",
+          "passage": 1,
+          "cause": "not_a_candidate",
+          "embedded_in_part": false
+        },
+        {
+          "id": "panel-004",
+          "passage": 1,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        },
+        {
+          "id": "panel-004",
+          "passage": 2,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        },
+        {
+          "id": "panel-004",
+          "passage": 3,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        },
+        {
+          "id": "panel-004",
+          "passage": 4,
+          "cause": "not_a_candidate",
+          "embedded_in_part": false
+        },
+        {
+          "id": "panel-004",
+          "passage": 5,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        },
+        {
+          "id": "panel-004",
+          "passage": 6,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        },
+        {
+          "id": "panel-005",
+          "passage": 3,
+          "cause": "not_a_candidate",
+          "embedded_in_part": false
+        },
+        {
+          "id": "panel-006",
+          "passage": 1,
+          "cause": "not_a_candidate",
+          "embedded_in_part": false
+        },
+        {
+          "id": "panel-006",
+          "passage": 3,
+          "cause": "not_a_candidate",
+          "embedded_in_part": false
+        },
+        {
+          "id": "panel-006",
+          "passage": 4,
+          "cause": "not_a_candidate",
+          "embedded_in_part": false
+        },
+        {
+          "id": "panel-007",
+          "passage": 6,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        },
+        {
+          "id": "panel-009",
+          "passage": 2,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        },
+        {
+          "id": "safety-alert-003",
+          "passage": 4,
+          "cause": "not_a_candidate",
+          "embedded_in_part": false
+        },
+        {
+          "id": "safety-alert-010",
+          "passage": 1,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        },
+        {
+          "id": "safety-alert-014",
+          "passage": 2,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        }
+      ],
+      "short_result_share": 0.0,
+      "median_words_first_10": 2461.0,
+      "ran_out_of_results": 0,
+      "questions": [
+        {
+          "id": "district-001",
+          "found_ranks": [
+            5,
+            3,
+            3
+          ],
+          "first_results": [
+            4492,
+            5504,
+            5506,
+            489,
+            5505,
+            4773,
+            1421,
+            3479,
+            2210,
+            3478
+          ]
+        },
+        {
+          "id": "district-002",
+          "found_ranks": [
+            1,
+            1,
+            2
+          ],
+          "first_results": [
+            1365,
+            1366,
+            1362,
+            27805,
+            1338,
+            1975,
+            1364,
+            613,
+            1844,
+            27426
+          ]
+        },
+        {
+          "id": "district-003",
+          "found_ranks": [
+            1,
+            5
+          ],
+          "first_results": [
+            1738,
+            2322,
+            1714,
+            1065,
+            1739,
+            28114,
+            1715,
+            2182,
+            2782,
+            3747
+          ]
+        },
+        {
+          "id": "district-004",
+          "found_ranks": [
+            8
+          ],
+          "first_results": [
+            28976,
+            1287,
+            1283,
+            575,
+            28310,
+            4924,
+            1289,
+            4684,
+            5433,
+            379
+          ]
+        },
+        {
+          "id": "district-005",
+          "found_ranks": [
+            1
+          ],
+          "first_results": [
+            4320,
+            3917,
+            4929,
+            27565,
+            4569,
+            28727,
+            4570,
+            3915,
+            2905,
+            2788
+          ]
+        },
+        {
+          "id": "district-006",
+          "found_ranks": [
+            3,
+            1
+          ],
+          "first_results": [
+            1435,
+            1436,
+            1432,
+            4569,
+            909,
+            2389,
+            1622,
+            871,
+            28115,
+            1683
+          ]
+        },
+        {
+          "id": "district-007",
+          "found_ranks": [
+            2
+          ],
+          "first_results": [
+            2736,
+            2737,
+            2040,
+            1471,
+            29575,
+            2039,
+            1132,
+            1734,
+            3678,
+            2711
+          ]
+        },
+        {
+          "id": "district-008",
+          "found_ranks": [
+            3
+          ],
+          "first_results": [
+            255,
+            5225,
+            2322,
+            1739,
+            5135,
+            2323,
+            1768,
+            1738,
+            4473,
+            2182
+          ]
+        },
+        {
+          "id": "district-009",
+          "found_ranks": [
+            8,
+            4
+          ],
+          "first_results": [
+            1551,
+            28890,
+            28889,
+            1553,
+            28612,
+            28891,
+            1550,
+            1552,
+            2538,
+            4886
+          ]
+        },
+        {
+          "id": "district-010",
+          "found_ranks": [
+            19,
+            1
+          ],
+          "first_results": [
+            514,
+            1768,
+            5469,
+            2406,
+            511,
+            4472,
+            28936,
+            2454,
+            4473,
+            2458
+          ]
+        },
+        {
+          "id": "district-011",
+          "found_ranks": [
+            1
+          ],
+          "first_results": [
+            8,
+            7,
+            4845,
+            3,
+            4349,
+            1621,
+            4351,
+            2598,
+            5126,
+            4346
+          ]
+        },
+        {
+          "id": "district-012",
+          "found_ranks": [
+            3
+          ],
+          "first_results": [
+            27086,
+            1751,
+            4512,
+            28970,
+            27085,
+            3192,
+            3774,
+            27323,
+            2177,
+            4511
+          ]
+        },
+        {
+          "id": "district-013",
+          "found_ranks": [
+            1
+          ],
+          "first_results": [
+            2265,
+            2264,
+            27427,
+            826,
+            3928,
+            4593,
+            5098,
+            29687,
+            27426,
+            29804
+          ]
+        },
+        {
+          "id": "district-014",
+          "found_ranks": [
+            15
+          ],
+          "first_results": [
+            5242,
+            2857,
+            5234,
+            2906,
+            5240,
+            2858,
+            5076,
+            5236,
+            4716,
+            2880
+          ]
+        },
+        {
+          "id": "district-015",
+          "found_ranks": [
+            35,
+            41,
+            1,
+            29,
+            29
+          ],
+          "first_results": [
+            198,
+            2188,
+            2230,
+            2189,
+            1963,
+            1964,
+            1965,
+            28101,
+            2223,
+            2228
+          ]
+        },
+        {
+          "id": "district-016",
+          "found_ranks": [
+            null,
+            9
+          ],
+          "first_results": [
+            1613,
+            5043,
+            1608,
+            27133,
+            1902,
+            28567,
+            2747,
+            5042,
+            1616,
+            1610
+          ]
+        },
+        {
+          "id": "district-017",
+          "found_ranks": [
+            3,
+            2,
+            1
+          ],
+          "first_results": [
+            1670,
+            1669,
+            1668,
+            29769,
+            29744,
+            1665,
+            1667,
+            27730,
+            3861,
+            3870
+          ]
+        },
+        {
+          "id": "district-018",
+          "found_ranks": [
+            3
+          ],
+          "first_results": [
+            5267,
+            1733,
+            3888,
+            3891,
+            4908,
+            573,
+            4668,
+            27177,
+            5266,
+            27166
+          ]
+        },
+        {
+          "id": "district-019",
+          "found_ranks": [
+            11,
+            11,
+            24
+          ],
+          "first_results": [
+            4474,
+            3742,
+            3740,
+            27782,
+            27783,
+            3741,
+            4744,
+            3737,
+            3739,
+            4476
+          ]
+        },
+        {
+          "id": "district-020",
+          "found_ranks": [
+            null,
+            3,
+            7,
+            1
+          ],
+          "first_results": [
+            935,
+            28101,
+            932,
+            2154,
+            4938,
+            1962,
+            933,
+            28594,
+            1432,
+            4939
+          ]
+        },
+        {
+          "id": "panel-001",
+          "found_ranks": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_results": [
+            3014,
+            3716,
+            3718,
+            3016,
+            3013,
+            1690,
+            2995,
+            28129,
+            3715,
+            28717
+          ]
+        },
+        {
+          "id": "panel-002",
+          "found_ranks": [
+            1
+          ],
+          "first_results": [
+            3769,
+            1823,
+            3784,
+            3895,
+            1827,
+            3768,
+            1458,
+            3789,
+            3778,
+            3770
+          ]
+        },
+        {
+          "id": "panel-003",
+          "found_ranks": [
+            1
+          ],
+          "first_results": [
+            50,
+            4404,
+            28646,
+            49,
+            28067,
+            4402,
+            28594,
+            4403,
+            29618,
+            27149
+          ]
+        },
+        {
+          "id": "panel-004",
+          "found_ranks": [
+            11,
+            15,
+            15,
+            null,
+            13,
+            13
+          ],
+          "first_results": [
+            2600,
+            29490,
+            29339,
+            2601,
+            28575,
+            3818,
+            28115,
+            29074,
+            3623,
+            3814
+          ]
+        },
+        {
+          "id": "panel-005",
+          "found_ranks": [
+            7,
+            7,
+            null
+          ],
+          "first_results": [
+            28339,
+            5099,
+            5098,
+            5294,
+            1600,
+            4129,
+            3709,
+            29474,
+            3730,
+            3872
+          ]
+        },
+        {
+          "id": "panel-006",
+          "found_ranks": [
+            null,
+            1,
+            null,
+            null
+          ],
+          "first_results": [
+            2946,
+            2947,
+            2223,
+            3372,
+            3460,
+            2953,
+            28251,
+            5311,
+            2939,
+            28366
+          ]
+        },
+        {
+          "id": "panel-007",
+          "found_ranks": [
+            2,
+            2,
+            3,
+            1,
+            1,
+            null
+          ],
+          "first_results": [
+            2456,
+            2442,
+            2449,
+            2413,
+            2436,
+            2455,
+            4235,
+            2441,
+            2432,
+            1963
+          ]
+        },
+        {
+          "id": "panel-008",
+          "found_ranks": [
+            1,
+            1,
+            2
+          ],
+          "first_results": [
+            3034,
+            3035,
+            3033,
+            3046,
+            3070,
+            3023,
+            3036,
+            3058,
+            3057,
+            3045
+          ]
+        },
+        {
+          "id": "panel-009",
+          "found_ranks": [
+            6,
+            27,
+            1
+          ],
+          "first_results": [
+            3846,
+            3845,
+            3842,
+            899,
+            28651,
+            3833,
+            356,
+            3834,
+            28455,
+            28431
+          ]
+        },
+        {
+          "id": "panel-010",
+          "found_ranks": [
+            1,
+            1
+          ],
+          "first_results": [
+            2967,
+            28102,
+            2223,
+            27063,
+            2957,
+            28101,
+            2224,
+            2222,
+            2960,
+            2966
+          ]
+        },
+        {
+          "id": "panel-011",
+          "found_ranks": [
+            2
+          ],
+          "first_results": [
+            4950,
+            3481,
+            3470,
+            28547,
+            29410,
+            28546,
+            29411,
+            3480,
+            3474,
+            29583
+          ]
+        },
+        {
+          "id": "panel-012",
+          "found_ranks": [
+            3,
+            2,
+            1
+          ],
+          "first_results": [
+            3291,
+            3289,
+            3259,
+            3288,
+            3290,
+            3258,
+            28108,
+            3280,
+            3203,
+            3268
+          ]
+        },
+        {
+          "id": "panel-013",
+          "found_ranks": [
+            1
+          ],
+          "first_results": [
+            2903,
+            2904,
+            2860,
+            2927,
+            2898,
+            2867,
+            779,
+            4816,
+            2895,
+            28738
+          ]
+        },
+        {
+          "id": "panel-014",
+          "found_ranks": [
+            1,
+            8
+          ],
+          "first_results": [
+            3116,
+            28249,
+            3666,
+            3089,
+            28250,
+            2844,
+            3088,
+            3131,
+            4810,
+            28060
+          ]
+        },
+        {
+          "id": "panel-015",
+          "found_ranks": [
+            1,
+            2
+          ],
+          "first_results": [
+            2828,
+            2852,
+            2836,
+            2827,
+            2850,
+            27085,
+            4512,
+            2835,
+            27086,
+            3773
+          ]
+        },
+        {
+          "id": "safety-alert-002",
+          "found_ranks": [
+            1,
+            1
+          ],
+          "first_results": [
+            28206,
+            28205,
+            4954,
+            29184,
+            2309,
+            4917,
+            4355,
+            27747,
+            3262,
+            4354
+          ]
+        },
+        {
+          "id": "safety-alert-003",
+          "found_ranks": [
+            6,
+            3,
+            3,
+            null
+          ],
+          "first_results": [
+            4867,
+            27953,
+            4866,
+            29366,
+            29444,
+            29438,
+            29446,
+            29347,
+            3116,
+            27489
+          ]
+        },
+        {
+          "id": "safety-alert-004",
+          "found_ranks": [
+            2
+          ],
+          "first_results": [
+            29475,
+            29474,
+            4940,
+            29388,
+            4927,
+            28676,
+            29397,
+            28816,
+            4131,
+            27921
+          ]
+        },
+        {
+          "id": "safety-alert-005",
+          "found_ranks": [
+            2,
+            1
+          ],
+          "first_results": [
+            27337,
+            27221,
+            3073,
+            5391,
+            2456,
+            5390,
+            5394,
+            3072,
+            660,
+            4152
+          ]
+        },
+        {
+          "id": "safety-alert-006",
+          "found_ranks": [
+            3
+          ],
+          "first_results": [
+            28344,
+            28346,
+            28345,
+            28343,
+            3168,
+            28542,
+            27499,
+            27122,
+            27121,
+            27874
+          ]
+        },
+        {
+          "id": "safety-alert-007",
+          "found_ranks": [
+            2
+          ],
+          "first_results": [
+            4191,
+            29434,
+            3191,
+            28281,
+            28816,
+            5034,
+            29367,
+            3195,
+            29382,
+            3196
+          ]
+        },
+        {
+          "id": "safety-alert-008",
+          "found_ranks": [
+            2,
+            2
+          ],
+          "first_results": [
+            2984,
+            28068,
+            3355,
+            47,
+            2983,
+            29284,
+            4858,
+            27860,
+            27577,
+            3107
+          ]
+        },
+        {
+          "id": "safety-alert-009",
+          "found_ranks": [
+            3,
+            1
+          ],
+          "first_results": [
+            4868,
+            4920,
+            4869,
+            1380,
+            29703,
+            1381,
+            1762,
+            2581,
+            2582,
+            28977
+          ]
+        },
+        {
+          "id": "safety-alert-010",
+          "found_ranks": [
+            null
+          ],
+          "first_results": [
+            28547,
+            28546,
+            29409,
+            2065,
+            801,
+            4104,
+            2069,
+            3474,
+            4780,
+            28651
+          ]
+        },
+        {
+          "id": "safety-alert-011",
+          "found_ranks": [
+            1,
+            1
+          ],
+          "first_results": [
+            29115,
+            2036,
+            1684,
+            1683,
+            549,
+            27115,
+            473,
+            3541,
+            2038,
+            2035
+          ]
+        },
+        {
+          "id": "safety-alert-012",
+          "found_ranks": [
+            2
+          ],
+          "first_results": [
+            4870,
+            4871,
+            4659,
+            1269,
+            2651,
+            682,
+            5419,
+            4999,
+            5147,
+            60
+          ]
+        },
+        {
+          "id": "safety-alert-013",
+          "found_ranks": [
+            2,
+            1,
+            1
+          ],
+          "first_results": [
+            29136,
+            28135,
+            2658,
+            27148,
+            15,
+            1564,
+            28550,
+            28492,
+            4257,
+            4339
+          ]
+        },
+        {
+          "id": "safety-alert-014",
+          "found_ranks": [
+            4,
+            null
+          ],
+          "first_results": [
+            3606,
+            28281,
+            28280,
+            29523,
+            892,
+            715,
+            1789,
+            4413,
+            1517,
+            4968
+          ]
+        },
+        {
+          "id": "safety-alert-015",
+          "found_ranks": [
+            1
+          ],
+          "first_results": [
+            829,
+            5312,
+            776,
+            828,
+            785,
+            29444,
+            29265,
+            29316,
+            801,
+            2687
+          ]
+        },
+        {
+          "id": "safety-alert-016",
+          "found_ranks": [
+            1
+          ],
+          "first_results": [
+            4855,
+            4554,
+            29863,
+            4442,
+            28452,
+            27845,
+            1949,
+            4909,
+            28865,
+            1927
+          ]
+        }
+      ],
+      "durations_ms": {
+        "query_embedding": 1041.9,
+        "lexical": 5818.9,
+        "semantic": 814.9,
+        "fusion": 7.6,
+        "reranking": 126914.9
+      }
+    },
+    "structure_aware": {
+      "metrics": {
+        "recall_at_5": {
+          "mean": 0.6876666666666666,
+          "low": 0.5753333333333334,
+          "high": 0.791,
+          "questions": 50
+        },
+        "recall_at_10": {
+          "mean": 0.7343333333333333,
+          "low": 0.625,
+          "high": 0.835,
+          "questions": 50
+        },
+        "mrr_at_10": {
+          "mean": 0.6335555555555555,
+          "low": 0.5218888888888888,
+          "high": 0.7446666666666667,
+          "questions": 50
+        },
+        "recall_at_equal_text": {
+          "mean": 0.786,
+          "low": 0.6893333333333334,
+          "high": 0.8726666666666667,
+          "questions": 50
+        }
+      },
+      "recall_at_10_by_doc_type": {
+        "safety_alert": {
+          "mean": 0.85,
+          "low": 0.65,
+          "high": 1.0,
+          "questions": 15
+        },
+        "panel_report": {
+          "mean": 0.7777777777777778,
+          "low": 0.5888888888888889,
+          "high": 0.9333333333333333,
+          "questions": 15
+        },
+        "district_report": {
+          "mean": 0.615,
+          "low": 0.43333333333333335,
+          "high": 0.7816666666666666,
+          "questions": 20
+        }
+      },
+      "recall_at_10_by_stage": {
+        "lexical": {
+          "mean": 0.6453333333333333,
+          "low": 0.525,
+          "high": 0.76,
+          "questions": 50
+        },
+        "semantic": {
+          "mean": 0.5193333333333333,
+          "low": 0.40166666666666667,
+          "high": 0.6343333333333333,
+          "questions": 50
+        },
+        "fused": {
+          "mean": 0.6993333333333334,
+          "low": 0.5833333333333334,
+          "high": 0.8066666666666666,
+          "questions": 50
+        },
+        "reranked": {
+          "mean": 0.7343333333333333,
+          "low": 0.625,
+          "high": 0.835,
+          "questions": 50
+        }
+      },
+      "missed": [
+        {
+          "id": "district-001",
+          "passage": 3,
+          "cause": "not_a_candidate",
+          "embedded_in_part": false
+        },
+        {
+          "id": "district-002",
+          "passage": 1,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        },
+        {
+          "id": "district-003",
+          "passage": 2,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        },
+        {
+          "id": "district-004",
+          "passage": 1,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        },
+        {
+          "id": "district-007",
+          "passage": 1,
+          "cause": "not_a_candidate",
+          "embedded_in_part": false
+        },
+        {
+          "id": "district-010",
+          "passage": 2,
+          "cause": "not_a_candidate",
+          "embedded_in_part": false
+        },
+        {
+          "id": "district-014",
+          "passage": 1,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        },
+        {
+          "id": "district-015",
+          "passage": 2,
+          "cause": "not_a_candidate",
+          "embedded_in_part": false
+        },
+        {
+          "id": "district-016",
+          "passage": 1,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        },
+        {
+          "id": "district-016",
+          "passage": 2,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        },
+        {
+          "id": "district-017",
+          "passage": 3,
+          "cause": "not_a_candidate",
+          "embedded_in_part": false
+        },
+        {
+          "id": "district-019",
+          "passage": 1,
+          "cause": "not_a_candidate",
+          "embedded_in_part": false
+        },
+        {
+          "id": "district-019",
+          "passage": 2,
+          "cause": "not_a_candidate",
+          "embedded_in_part": false
+        },
+        {
+          "id": "district-019",
+          "passage": 3,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        },
+        {
+          "id": "district-020",
+          "passage": 1,
+          "cause": "not_a_candidate",
+          "embedded_in_part": false
+        },
+        {
+          "id": "district-020",
+          "passage": 3,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        },
+        {
+          "id": "panel-003",
+          "passage": 1,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        },
+        {
+          "id": "panel-004",
+          "passage": 1,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        },
+        {
+          "id": "panel-004",
+          "passage": 2,
+          "cause": "not_a_candidate",
+          "embedded_in_part": false
+        },
+        {
+          "id": "panel-004",
+          "passage": 3,
+          "cause": "not_a_candidate",
+          "embedded_in_part": false
+        },
+        {
+          "id": "panel-004",
+          "passage": 4,
+          "cause": "not_a_candidate",
+          "embedded_in_part": false
+        },
+        {
+          "id": "panel-004",
+          "passage": 5,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        },
+        {
+          "id": "panel-004",
+          "passage": 6,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        },
+        {
+          "id": "panel-005",
+          "passage": 3,
+          "cause": "not_a_candidate",
+          "embedded_in_part": false
+        },
+        {
+          "id": "panel-006",
+          "passage": 3,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        },
+        {
+          "id": "panel-006",
+          "passage": 4,
+          "cause": "not_a_candidate",
+          "embedded_in_part": false
+        },
+        {
+          "id": "panel-014",
+          "passage": 1,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        },
+        {
+          "id": "safety-alert-003",
+          "passage": 4,
+          "cause": "not_a_candidate",
+          "embedded_in_part": false
+        },
+        {
+          "id": "safety-alert-012",
+          "passage": 1,
+          "cause": "not_a_candidate",
+          "embedded_in_part": false
+        },
+        {
+          "id": "safety-alert-014",
+          "passage": 1,
+          "cause": "not_a_candidate",
+          "embedded_in_part": false
+        },
+        {
+          "id": "safety-alert-014",
+          "passage": 2,
+          "cause": "ranked_lower",
+          "embedded_in_part": false
+        }
+      ],
+      "short_result_share": 0.0,
+      "median_words_first_10": 1895.0,
+      "ran_out_of_results": 0,
+      "questions": [
+        {
+          "id": "district-001",
+          "found_ranks": [
+            4,
+            4,
+            null
+          ],
+          "first_results": [
+            24927,
+            27016,
+            22948,
+            27018,
+            19011,
+            25580,
+            29337,
+            19010,
+            26440,
+            17144
+          ]
+        },
+        {
+          "id": "district-002",
+          "found_ranks": [
+            11,
+            1,
+            1
+          ],
+          "first_results": [
+            18887,
+            18883,
+            27813,
+            20039,
+            17426,
+            20667,
+            20042,
+            29530,
+            18844,
+            20897
+          ]
+        },
+        {
+          "id": "district-003",
+          "found_ranks": [
+            1,
+            14
+          ],
+          "first_results": [
+            19764,
+            21082,
+            17888,
+            19700,
+            28118,
+            26914,
+            26294,
+            22113,
+            25495,
+            26573
+          ]
+        },
+        {
+          "id": "district-004",
+          "found_ranks": [
+            11
+          ],
+          "first_results": [
+            28981,
+            17346,
+            28601,
+            25817,
+            29294,
+            17348,
+            18739,
+            28312,
+            18741,
+            26836
+          ]
+        },
+        {
+          "id": "district-005",
+          "found_ranks": [
+            1
+          ],
+          "first_results": [
+            24545,
+            25822,
+            25091,
+            23652,
+            27571,
+            22129,
+            22303,
+            25090,
+            22333,
+            25098
+          ]
+        },
+        {
+          "id": "district-006",
+          "found_ranks": [
+            2,
+            10
+          ],
+          "first_results": [
+            18015,
+            19030,
+            19034,
+            25089,
+            22150,
+            29837,
+            25093,
+            25090,
+            18012,
+            19033
+          ]
+        },
+        {
+          "id": "district-007",
+          "found_ranks": [
+            null
+          ],
+          "first_results": [
+            22007,
+            22006,
+            19105,
+            28120,
+            17458,
+            18455,
+            19992,
+            20458,
+            20262,
+            20461
+          ]
+        },
+        {
+          "id": "district-008",
+          "found_ranks": [
+            2
+          ],
+          "first_results": [
+            26914,
+            21082,
+            26294,
+            16696,
+            19764,
+            19842,
+            26535,
+            23333,
+            20730,
+            26542
+          ]
+        },
+        {
+          "id": "district-009",
+          "found_ranks": [
+            3,
+            2
+          ],
+          "first_results": [
+            28894,
+            19288,
+            19285,
+            28614,
+            21533,
+            21538,
+            25777,
+            21535,
+            19284,
+            17005
+          ]
+        },
+        {
+          "id": "district-010",
+          "found_ranks": [
+            9,
+            null
+          ],
+          "first_results": [
+            21261,
+            26911,
+            17197,
+            28940,
+            29567,
+            24887,
+            28937,
+            26988,
+            17199,
+            21314
+          ]
+        },
+        {
+          "id": "district-011",
+          "found_ranks": [
+            1
+          ],
+          "first_results": [
+            16297,
+            24619,
+            16290,
+            21673,
+            16289,
+            25728,
+            24615,
+            24620,
+            19473,
+            28650
+          ]
+        },
+        {
+          "id": "district-012",
+          "found_ranks": [
+            5
+          ],
+          "first_results": [
+            19804,
+            27090,
+            28972,
+            27089,
+            24967,
+            20715,
+            29368,
+            27088,
+            22640,
+            29344
+          ]
+        },
+        {
+          "id": "district-013",
+          "found_ranks": [
+            1
+          ],
+          "first_results": [
+            20934,
+            20933,
+            17525,
+            17854,
+            27430,
+            29688,
+            29806,
+            20940,
+            26190,
+            23682
+          ]
+        },
+        {
+          "id": "district-014",
+          "found_ranks": [
+            null
+          ],
+          "first_results": [
+            26558,
+            26552,
+            23053,
+            22305,
+            26141,
+            26553,
+            26283,
+            29848,
+            22241,
+            26556
+          ]
+        },
+        {
+          "id": "district-015",
+          "found_ranks": [
+            3,
+            null,
+            1,
+            2,
+            2
+          ],
+          "first_results": [
+            16569,
+            16577,
+            16566,
+            20745,
+            17068,
+            25547,
+            20830,
+            28104,
+            20832,
+            20846
+          ]
+        },
+        {
+          "id": "district-016",
+          "found_ranks": [
+            17,
+            null
+          ],
+          "first_results": [
+            19454,
+            27136,
+            22034,
+            26053,
+            22065,
+            28569,
+            19670,
+            26096,
+            26051,
+            18127
+          ]
+        },
+        {
+          "id": "district-017",
+          "found_ranks": [
+            1,
+            1,
+            null
+          ],
+          "first_results": [
+            19590,
+            29774,
+            23507,
+            19597,
+            19586,
+            19588,
+            23508,
+            22985,
+            19589,
+            19138
+          ]
+        },
+        {
+          "id": "district-018",
+          "found_ranks": [
+            1
+          ],
+          "first_results": [
+            23572,
+            25800,
+            27182,
+            26621,
+            25328,
+            27170,
+            23580,
+            25336,
+            28154,
+            19747
+          ]
+        },
+        {
+          "id": "district-019",
+          "found_ranks": [
+            null,
+            null,
+            12
+          ],
+          "first_results": [
+            24890,
+            24888,
+            27790,
+            27791,
+            23334,
+            23333,
+            23340,
+            23329,
+            25511,
+            23332
+          ]
+        },
+        {
+          "id": "district-020",
+          "found_ranks": [
+            null,
+            4,
+            11,
+            1
+          ],
+          "first_results": [
+            18070,
+            28104,
+            16577,
+            18067,
+            25832,
+            28105,
+            20653,
+            28596,
+            19030,
+            21423
+          ]
+        },
+        {
+          "id": "panel-001",
+          "found_ranks": [
+            1,
+            1,
+            9,
+            1
+          ],
+          "first_results": [
+            22429,
+            22409,
+            23289,
+            22431,
+            22413,
+            23924,
+            23291,
+            19639,
+            22428,
+            22398
+          ]
+        },
+        {
+          "id": "panel-002",
+          "found_ranks": [
+            1
+          ],
+          "first_results": [
+            23395,
+            25824,
+            19980,
+            18011,
+            23245,
+            19084,
+            23394,
+            23411,
+            23396,
+            23595
+          ]
+        },
+        {
+          "id": "panel-003",
+          "found_ranks": [
+            null
+          ],
+          "first_results": [
+            28649,
+            22489,
+            27154,
+            24751,
+            28596,
+            21293,
+            29620,
+            22441,
+            26970,
+            22923
+          ]
+        },
+        {
+          "id": "panel-004",
+          "found_ranks": [
+            13,
+            null,
+            null,
+            null,
+            32,
+            32
+          ],
+          "first_results": [
+            21675,
+            29493,
+            21674,
+            29340,
+            28119,
+            23168,
+            17132,
+            23448,
+            23457,
+            29077
+          ]
+        },
+        {
+          "id": "panel-005",
+          "found_ranks": [
+            5,
+            5,
+            null
+          ],
+          "first_results": [
+            28341,
+            26191,
+            23273,
+            19421,
+            23282,
+            24175,
+            26183,
+            26667,
+            26666,
+            26418
+          ]
+        },
+        {
+          "id": "panel-006",
+          "found_ranks": [
+            6,
+            1,
+            17,
+            null
+          ],
+          "first_results": [
+            22352,
+            22824,
+            20831,
+            20832,
+            22351,
+            22347,
+            22923,
+            28255,
+            24750,
+            25762
+          ]
+        },
+        {
+          "id": "panel-007",
+          "found_ranks": [
+            2,
+            2,
+            5,
+            1,
+            1,
+            4
+          ],
+          "first_results": [
+            21316,
+            21302,
+            21296,
+            21317,
+            21309,
+            21254,
+            21285,
+            21255,
+            22374,
+            22391
+          ]
+        },
+        {
+          "id": "panel-008",
+          "found_ranks": [
+            1,
+            1,
+            1
+          ],
+          "first_results": [
+            22455,
+            22454,
+            22470,
+            22456,
+            22457,
+            22484,
+            22439,
+            16566,
+            22482,
+            22452
+          ]
+        },
+        {
+          "id": "panel-009",
+          "found_ranks": [
+            2,
+            1,
+            3
+          ],
+          "first_results": [
+            23485,
+            23476,
+            23489,
+            28653,
+            28814,
+            23154,
+            16854,
+            29603,
+            28457,
+            16818
+          ]
+        },
+        {
+          "id": "panel-010",
+          "found_ranks": [
+            2,
+            2
+          ],
+          "first_results": [
+            17771,
+            22375,
+            27066,
+            22368,
+            22386,
+            28104,
+            28105,
+            20832,
+            17774,
+            20831
+          ]
+        },
+        {
+          "id": "panel-011",
+          "found_ranks": [
+            1
+          ],
+          "first_results": [
+            22953,
+            25844,
+            28549,
+            29419,
+            22942,
+            22951,
+            28548,
+            22945,
+            28813,
+            28800
+          ]
+        },
+        {
+          "id": "panel-012",
+          "found_ranks": [
+            1,
+            3,
+            8
+          ],
+          "first_results": [
+            22722,
+            22756,
+            22754,
+            28111,
+            22755,
+            22753,
+            22721,
+            22757,
+            22744,
+            26715
+          ]
+        },
+        {
+          "id": "panel-013",
+          "found_ranks": [
+            1
+          ],
+          "first_results": [
+            22300,
+            22330,
+            22299,
+            22293,
+            22334,
+            22301,
+            22254,
+            25695,
+            22295,
+            25694
+          ]
+        },
+        {
+          "id": "panel-014",
+          "found_ranks": [
+            null,
+            2
+          ],
+          "first_results": [
+            22542,
+            22569,
+            23219,
+            28253,
+            22226,
+            28255,
+            28254,
+            22567,
+            23207,
+            28063
+          ]
+        },
+        {
+          "id": "panel-015",
+          "found_ranks": [
+            8,
+            3
+          ],
+          "first_results": [
+            22216,
+            29344,
+            22236,
+            22234,
+            22199,
+            26851,
+            27436,
+            22203,
+            26400,
+            27089
+          ]
+        },
+        {
+          "id": "safety-alert-002",
+          "found_ranks": [
+            1,
+            1
+          ],
+          "first_results": [
+            28208,
+            28207,
+            20599,
+            23684,
+            27506,
+            25848,
+            29186,
+            25810,
+            21049,
+            27758
+          ]
+        },
+        {
+          "id": "safety-alert-003",
+          "found_ranks": [
+            5,
+            1,
+            1,
+            null
+          ],
+          "first_results": [
+            25753,
+            25754,
+            18429,
+            27955,
+            29440,
+            29447,
+            29369,
+            18086,
+            29449,
+            22549
+          ]
+        },
+        {
+          "id": "safety-alert-004",
+          "found_ranks": [
+            1
+          ],
+          "first_results": [
+            29477,
+            29476,
+            25834,
+            25820,
+            29400,
+            29390,
+            28678,
+            21913,
+            19427,
+            24176
+          ]
+        },
+        {
+          "id": "safety-alert-005",
+          "found_ranks": [
+            1,
+            2
+          ],
+          "first_results": [
+            27225,
+            27341,
+            24206,
+            26773,
+            17020,
+            22502,
+            26777,
+            22500,
+            17501,
+            19590
+          ]
+        },
+        {
+          "id": "safety-alert-006",
+          "found_ranks": [
+            1
+          ],
+          "first_results": [
+            28350,
+            28348,
+            28349,
+            28543,
+            27504,
+            27107,
+            22722,
+            22753,
+            28347,
+            22729
+          ]
+        },
+        {
+          "id": "safety-alert-007",
+          "found_ranks": [
+            2
+          ],
+          "first_results": [
+            20832,
+            29435,
+            22640,
+            24255,
+            22643,
+            24257,
+            29384,
+            24295,
+            22639,
+            28393
+          ]
+        },
+        {
+          "id": "safety-alert-008",
+          "found_ranks": [
+            2,
+            2
+          ],
+          "first_results": [
+            22811,
+            28072,
+            22395,
+            22489,
+            16346,
+            22540,
+            22382,
+            17984,
+            28858,
+            28010
+          ]
+        },
+        {
+          "id": "safety-alert-009",
+          "found_ranks": [
+            1,
+            1
+          ],
+          "first_results": [
+            25756,
+            25755,
+            25813,
+            29704,
+            19514,
+            28982,
+            26191,
+            29260,
+            26183,
+            21628
+          ]
+        },
+        {
+          "id": "safety-alert-010",
+          "found_ranks": [
+            4
+          ],
+          "first_results": [
+            28549,
+            28548,
+            29418,
+            29539,
+            17789,
+            22951,
+            28812,
+            28653,
+            17788,
+            29240
+          ]
+        },
+        {
+          "id": "safety-alert-011",
+          "found_ranks": [
+            1,
+            1
+          ],
+          "first_results": [
+            29117,
+            29118,
+            19622,
+            20456,
+            20455,
+            27118,
+            20458,
+            29375,
+            21156,
+            20466
+          ]
+        },
+        {
+          "id": "safety-alert-012",
+          "found_ranks": [
+            null
+          ],
+          "first_results": [
+            25757,
+            17525,
+            17526,
+            25304,
+            21784,
+            17528,
+            23704,
+            18702,
+            26803,
+            25798
+          ]
+        },
+        {
+          "id": "safety-alert-013",
+          "found_ranks": [
+            1,
+            2,
+            2
+          ],
+          "first_results": [
+            28138,
+            29139,
+            21808,
+            27151,
+            24363,
+            16310,
+            20946,
+            19320,
+            28552,
+            29487
+          ]
+        },
+        {
+          "id": "safety-alert-014",
+          "found_ranks": [
+            null,
+            13
+          ],
+          "first_results": [
+            23141,
+            29526,
+            28284,
+            17597,
+            28283,
+            25865,
+            17598,
+            28295,
+            19893,
+            21479
+          ]
+        },
+        {
+          "id": "safety-alert-015",
+          "found_ranks": [
+            3
+          ],
+          "first_results": [
+            17746,
+            17866,
+            17867,
+            17756,
+            26687,
+            29447,
+            25598,
+            29266,
+            29318,
+            21881
+          ]
+        },
+        {
+          "id": "safety-alert-016",
+          "found_ranks": [
+            2
+          ],
+          "first_results": [
+            20386,
+            25739,
+            23455,
+            28454,
+            25061,
+            29866,
+            28138,
+            21333,
+            27848,
+            16663
+          ]
+        }
+      ],
+      "durations_ms": {
+        "query_embedding": 937.4,
+        "lexical": 4951.8,
+        "semantic": 1053.1,
+        "fusion": 7.6,
+        "reranking": 103277.0
+      }
+    }
+  },
+  "comparison": {
+    "difference": "structure_aware - fixed_words",
+    "level": 0.05,
+    "recall_at_equal_text": {
+      "primary": true,
+      "mean": -0.04633333333333333,
+      "low": -0.14,
+      "high": 0.04566666666666667,
+      "p_value": 0.35662841796875,
+      "significant": false,
+      "fixed_words_better": 8,
+      "structure_aware_better": 7
+    },
+    "recall_at_10": {
+      "primary": false,
+      "mean": -0.098,
+      "low": -0.20166666666666666,
+      "high": -0.0013333333333333333,
+      "p_value": 0.0656585693359375,
+      "significant": false,
+      "fixed_words_better": 12,
+      "structure_aware_better": 5
+    }
+  },
+  "threshold": {
+    "strategy": "fixed_words",
+    "metric": "recall_at_10",
+    "value": 0.736,
+    "measured": {
+      "mean": 0.8323333333333334,
+      "low": 0.739,
+      "high": 0.9146666666666666,
+      "questions": 50
+    },
+    "reached": true
+  }
+}

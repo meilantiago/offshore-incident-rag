@@ -136,22 +136,23 @@ A quality threshold that is not reached does not change the exit code.
 
 ### Measured results
 
-First measurement, on 2026-12-30: 50 reviewed questions (20 on district reports, 15 on panel reports, 15 on Safety Alerts) over 1,225 stored documents, with the default settings. Means over the questions, with their 95% interval:
+Measured on 2026-12-30: 50 reviewed questions (20 on district reports, 15 on panel reports, 15 on Safety Alerts) over 1,225 stored documents, with the default settings. Means over the questions, with their 95% interval:
 
 | Metric | `fixed_words` (default) | `structure_aware` |
 |---|---|---|
-| recall@5 | 0.751 [0.641, 0.851] | 0.683 [0.572, 0.786] |
-| recall@10 | 0.831 [0.737, 0.912] | 0.729 [0.621, 0.830] |
+| recall@5 | 0.752 [0.643, 0.852] | 0.688 [0.575, 0.791] |
+| recall@10 | 0.832 [0.739, 0.915] | 0.734 [0.625, 0.835] |
 | MRR@10 | 0.698 [0.593, 0.799] | 0.634 [0.522, 0.745] |
-| recall at equal text (2,500 words) | 0.831 [0.737, 0.912] | 0.786 [0.689, 0.873] |
+| recall at equal text (2,500 words) | 0.832 [0.739, 0.915] | 0.786 [0.689, 0.873] |
 
 - recall@k is the share of the listed passages of a question that are in the first k results. Several passages can give the same fact, so it is not the share of questions answered.
-- The evaluation did not show a difference between the strategies in recall at equal text, the metric that decides the comparison: -0.045 [-0.140, +0.047], p = 0.377. That does not mean that they are equal: with 50 questions only a large difference can be shown. In recall@10 a difference was not shown either: -0.101 [-0.205, -0.006], p = 0.056. The interval leaves zero out, but the test is what decides.
-- The quality threshold is a recall@10 of 0.736 for `fixed_words`. It is the lower bound of the first measurement, so reaching it now proves nothing: it is there to compare later runs.
+- The evaluation did not show a difference between the strategies in recall at equal text, the metric that decides the comparison: -0.046 [-0.140, +0.046], p = 0.357. That does not mean that they are equal: with 50 questions only a large difference can be shown. In recall@10 a difference was not shown either: -0.098 [-0.202, -0.001], p = 0.066. The interval leaves zero out, but the test is what decides.
+- The quality threshold is a recall@10 of 0.736 for `fixed_words`. It is the lower bound of the [first measurement](eval/reports/retrieval-eval-20261230T175358.452285Z.json), 0.737, rounded down, so reaching it now proves nothing: it is there to compare later runs.
+- One question was replaced after the first measurement, because its list of passages was not complete. The figures changed by less than 0.01.
 - The questions were drafted by an agent from a random sample of the documents and accepted by a person. They ask for facts that a few passages answer. Questions that ask for every incident of a kind are not measured.
 - 22 documents of the manifest could not be downloaded, so they are not in the measured corpus. Safety Alert 363 is not in the manifest either, because its link in the BSEE listing is broken.
 
-The figures are from [`eval/reports/retrieval-eval-20261230T175358.452285Z.json`](eval/reports/retrieval-eval-20261230T175358.452285Z.json).
+The figures are from [`eval/reports/retrieval-eval-20261230T184108.983231Z.json`](eval/reports/retrieval-eval-20261230T184108.983231Z.json).
 
 ## Data
 
