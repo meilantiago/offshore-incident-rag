@@ -1,11 +1,11 @@
 ---
 id: "004"
 title: Retrieval evaluation
-status: draft
+status: approved
 roadmap_refs: ["R2", "brief §3.2", "brief §3.4"]
-approved_hash:
-approved_at:
-approved_by:
+approved_hash: sha256:e7ad3715515ce558bf95428e000ad37093d47516f80b23c69e88e3c47c0fc5f2
+approved_at: 2026-12-29
+approved_by: Tiagod
 ---
 
 # 004 — Retrieval evaluation
