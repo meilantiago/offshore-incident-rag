@@ -19,6 +19,11 @@ Use these names in code, specs and tests.
 | **Section label** | The field or section a chunk belongs to, stored beside the chunk text and never inside it. Special values: `acronyms`, `preamble` (text before the first field or section), `alert` (a Safety Alert with no heading lines), `structure_not_recognized`. |
 | **Structural report** | The report of chunk quality per strategy and document type (size, page span, page-furniture and checkbox-grid noise, boundary crossings, coverage), computed without a golden set. |
 | **Retrieval** | Finding the chunks most relevant to a question. **Hybrid** retrieval combines lexical (full-text) and semantic (embedding) search. |
+| **Embedding** | The numeric representation of a chunk or a query used by semantic search, recorded with its embedding configuration. |
+| **Embedding configuration** | The embedding model, its version, and which text of a chunk is embedded (with or without its section label). Two embeddings are comparable only when all three are equal. |
+| **Searched strategy** | The one chunking strategy whose chunks a search reads. |
+| **Fusion** | Combining the lexical and the semantic ranking into one. |
+| **Search result** | A chunk returned by `search`, with its document and pages. It is not evidence until it is passed to the generator. |
 | **Reranking** | Re-ordering retrieved chunks with a more expensive model (a cross-encoder). |
 | **Evidence** | The chunks passed to the generator for one question. |
 | **Citation** | A reference in an answer to a chunk of the evidence: document, page, chunk id. |

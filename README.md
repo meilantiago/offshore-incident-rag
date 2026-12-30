@@ -49,6 +49,55 @@ offshore-rag db migrate                                            # needs DATAB
 
 Each test gets its own schema, so they never touch your data. CI runs the same image as a service container.
 
+The tests that load the real models are left out by default and never run in CI. With the models installed (below), run them with `python -m pytest tests/retrieval/test_real_models.py -m llm`.
+
+## Search
+
+`search` finds the passages of the stored chunks closest to a query, by words (full-text search) and by meaning (embeddings). It returns the passages with their source URL and pages; it does not answer the query. Queries are in English. It needs a database that is migrated and holds chunks (`offshore-rag db migrate`, then `offshore-rag build-manifest` and `offshore-rag ingest`). `ingest` cuts documents with the `fixed_words` strategy; for `structure_aware`, add it to `CHUNKERS` and run `offshore-rag rechunk`.
+
+### Installing the models
+
+Both models run on your machine, on the GPU when PyTorch sees one and otherwise on the CPU. They are not part of the development install:
+
+```bash
+pip install -e ".[dev,models]"
+offshore-rag models download     # about 225 MB of model weights
+```
+
+`models download` is the only command that fetches them; `embed` and `search` only read the local files, so no chunk or query is sent to a model service. It exits 0 when both models are on the machine and 1 when a download fails. Which models, at which commits, is in [ADR-0004](docs/adr/0004-retrieval-models.md).
+
+### Building the embeddings
+
+```bash
+offshore-rag embed                             # every strategy in the database
+offshore-rag embed --strategy fixed_words      # one strategy; the option can be repeated
+```
+
+Only the missing embeddings are built, so run it again after `ingest` or `rechunk`. A chunk longer than the model's input limit is embedded from the part that fits, and the summary lists it; full-text search still covers the whole chunk.
+
+Exit codes: 0 complete (also with chunks over the limit), 1 fatal (unknown strategy, no chunks, a model failure, or a database that is unreachable or not migrated).
+
+### Searching
+
+```bash
+offshore-rag search "What caused the crane boom to fail?"
+offshore-rag search "dropped object" --strategy structure_aware --limit 5
+offshore-rag search "dropped object" --json
+```
+
+The defaults are `--strategy fixed_words` and `--limit 10`. Put `--` before a query that starts with `-`. `--json` prints one JSON document with the same results and the duration of each stage.
+
+Exit codes: 0 done, 3 results from a strategy whose embeddings are incomplete (run `embed`), 1 fatal (invalid input, no chunks or no embeddings for the strategy, a model failure, or a database that is unreachable or not migrated).
+
+Two settings, in the environment or in `.env`:
+
+| Setting | Default | Effect |
+|---|---|---|
+| `SEARCH_RERANK` | `true` | Reorder the fused candidates with the cross-encoder. `false` leaves the order of the fusion. |
+| `SEARCH_CANDIDATES` | `50` | How many candidates each of the two searches contributes before the fusion (at least 1). |
+
+How good the results are has not been measured yet: that needs an evaluation set, which comes in a later spec.
+
 ## Data
 
 BSEE reports are works of the US federal government. The raw corpus is downloaded by the pipeline and never committed; the repository holds the manifest that rebuilds it.

@@ -1,10 +1,11 @@
-"""Command line: `offshore-rag db migrate | build-manifest | ingest | rechunk | chunk-report`.
+"""Command line: `offshore-rag db migrate | build-manifest | ingest | rechunk | chunk-report | embed | search | models download`.
 
-Exit codes: 0 ok, 3 finished with failed documents, 1 fatal.
+Exit codes: 0 ok, 3 finished but something is missing (failed documents, chunks without an embedding), 1 fatal.
 """
 
 from __future__ import annotations
 
+import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Annotated, Any
@@ -16,7 +17,7 @@ from offshore_rag.config import Settings, get_settings
 from offshore_rag.db.connection import DatabaseUnavailable, connect
 from offshore_rag.db.migrate import migrate, pending_migrations
 from offshore_rag.ingestion.build import ManifestBuildError, build_manifest
-from offshore_rag.ingestion.chunking import ChunkerConfigError, ChunkerPlan
+from offshore_rag.ingestion.chunking import ChunkerConfigError, ChunkerPlan, available_strategies
 from offshore_rag.ingestion.http import FetchError, PoliteClient
 from offshore_rag.ingestion.manifest import ManifestError, load_manifest, write_manifest
 from offshore_rag.ingestion.pipeline import run_ingest
@@ -30,6 +31,13 @@ from offshore_rag.ingestion.structural_report import (
     write_structural_report,
 )
 from offshore_rag.logging import configure_logging
+from offshore_rag.retrieval import models
+from offshore_rag.retrieval.embed import EmbedError, run_embed
+from offshore_rag.retrieval.local_models import download_models
+from offshore_rag.retrieval.models import ModelError
+from offshore_rag.retrieval.output import format_json, format_text
+from offshore_rag.retrieval.search import CoverageError, InvalidSearchError, SearchRequest, run_search
+from offshore_rag.retrieval.store import RetrievalStore
 
 EXIT_OK = 0
 EXIT_FATAL = 1
@@ -38,6 +46,8 @@ EXIT_PARTIAL = 3
 app = typer.Typer(no_args_is_help=True, add_completion=False, help="Offshore incident corpus tools.")
 db_app = typer.Typer(no_args_is_help=True, help="Database commands.")
 app.add_typer(db_app, name="db")
+models_app = typer.Typer(no_args_is_help=True, help="Commands for the local models.")
+app.add_typer(models_app, name="models")
 
 
 def fatal(message: str) -> typer.Exit:
@@ -64,6 +74,20 @@ def db_migrate() -> None:
         typer.echo("Applied migrations: " + ", ".join(applied))
     else:
         typer.echo("Database is up to date.")
+
+
+@models_app.command("download")
+def models_download_command() -> None:
+    """Download the pinned embedding and reranking models. The only command that fetches model files."""
+    settings = get_settings()
+    configure_logging(settings.log_format)
+    try:
+        download_models()
+    except ModelError as e:
+        raise fatal(str(e)) from e
+    typer.echo("Downloaded the models:")
+    for spec in (models.EMBEDDING_MODEL, models.RERANK_MODEL):
+        typer.echo(f"  - {spec.model} at commit {spec.revision}")
 
 
 @app.command("build-manifest")
@@ -190,3 +214,69 @@ def chunk_report_command(
     typer.echo(format_structural_summary(report))
     typer.echo(f"Report: {path}")
     raise typer.Exit(EXIT_PARTIAL if report.stale_chunk_sets else EXIT_OK)
+
+
+@app.command("embed")
+def embed_command(
+    strategy: Annotated[
+        list[str] | None,
+        typer.Option("--strategy", help="Strategy to embed (repeatable). Default: every strategy in the database."),
+    ] = None,
+) -> None:
+    """Build the missing embeddings of the stored chunks with the local model and print a summary."""
+    settings = get_settings()
+    configure_logging(settings.log_format)
+    unknown = [s for s in strategy or [] if s not in available_strategies()]
+    if unknown:
+        raise fatal(
+            f"unknown strategy {', '.join(unknown)} (available strategies: {', '.join(available_strategies())})"
+        )
+    with _migrated_database(settings) as conn:
+        try:
+            summary = run_embed(RetrievalStore(conn), strategy or None, models.load_embedder)
+        except (NoChunksError, EmbedError) as e:
+            raise fatal(str(e)) from e
+        except psycopg.Error as e:
+            raise fatal(
+                f"database error during embed ({settings.describe_database()}): {' '.join(str(e).split())}"
+            ) from e
+    typer.echo(summary.format())
+
+
+@app.command("search")
+def search_command(
+    query: Annotated[
+        str, typer.Argument(help="What to look for, in English. Put `--` before a query that starts with -.")
+    ],
+    strategy: Annotated[str, typer.Option("--strategy", help="Chunking strategy to search.")] = "fixed_words",
+    limit: Annotated[int, typer.Option("--limit", help="Maximum number of results, at least 1.")] = 10,
+    as_json: Annotated[bool, typer.Option("--json", help="Print one JSON document instead of text.")] = False,
+) -> None:
+    """Find the stored passages closest to a query, by words and by meaning. It does not answer the query."""
+    settings = get_settings()
+    configure_logging(settings.log_format)
+    try:
+        request = SearchRequest(
+            query=query,
+            strategy=strategy,
+            limit=limit,
+            rerank=settings.search_rerank,
+            candidates=settings.search_candidates,
+        )
+    except InvalidSearchError as e:
+        raise fatal(str(e)) from e
+    with _migrated_database(settings) as conn:
+        try:
+            response = run_search(RetrievalStore(conn), request, models.load_embedder, models.load_reranker)
+        except (CoverageError, ModelError) as e:
+            raise fatal(str(e)) from e
+        except psycopg.Error as e:
+            raise fatal(
+                f"database error during search ({settings.describe_database()}): {' '.join(str(e).split())}"
+            ) from e
+    # A redirected output on Windows has an encoding that rejects characters of the reports. The type is not checked,
+    # because there the console log format replaces the stream with a colorama wrapper, which forwards the method.
+    if (reconfigure := getattr(sys.stdout, "reconfigure", None)) is not None:
+        reconfigure(encoding="utf-8")
+    typer.echo(format_json(response) if as_json else format_text(response))
+    raise typer.Exit(EXIT_PARTIAL if response.partial else EXIT_OK)

@@ -48,13 +48,16 @@ class ReportSource(Protocol):
 
 
 class NoChunksError(ValueError):
-    """A requested strategy has no stored chunk (AC-002-12)."""
+    """A requested strategy has no stored chunk (AC-002-12). With an empty corpus there is nothing to rechunk yet."""
 
-    def __init__(self, strategies: Sequence[str]) -> None:
+    def __init__(self, strategies: Sequence[str], *, empty_corpus: bool = False) -> None:
         self.strategies = list(strategies)
         if strategies:
-            names = ", ".join(strategies)
-            super().__init__(f"no chunks stored for strategy {names}; run `offshore-rag rechunk` with it first")
+            missing = f"no chunks stored for strategy {', '.join(strategies)}"
+            if empty_corpus:
+                super().__init__(f"{missing}, because the corpus is empty; run `offshore-rag ingest` first")
+            else:
+                super().__init__(f"{missing}; run `offshore-rag rechunk` with it first")
         else:
             super().__init__("no chunks stored in the database; run `offshore-rag ingest` first")
 

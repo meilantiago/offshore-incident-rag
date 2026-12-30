@@ -119,10 +119,15 @@ _REGISTRY: dict[str, Callable[[], Chunker]] = {
 }
 
 
+def available_strategies() -> list[str]:
+    """The ids of the registered chunking strategies."""
+    return sorted(_REGISTRY)
+
+
 def _config_error(setting: str, problem: str) -> ChunkerConfigError:
     return ChunkerConfigError(
         f"invalid {setting} setting: {problem} "
-        f"(available strategies: {', '.join(sorted(_REGISTRY))}; valid document types: {', '.join(DOC_TYPES)})"
+        f"(available strategies: {', '.join(available_strategies())}; valid document types: {', '.join(DOC_TYPES)})"
     )
 
 

@@ -34,6 +34,9 @@ dev = [
   "psycopg[binary]>=3.2",
 ]
 
+# The local models of hybrid retrieval (ADR-0004): large, so only for the machine that runs `embed` and `search`.
+models = ["sentence-transformers>=6.3,<7"]
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/offshore_rag"]
 
@@ -65,9 +68,17 @@ files = ["src"]
 module = ["pypdfium2", "pypdfium2.*"]
 ignore_missing_imports = true
 
+[[tool.mypy.overrides]]
+# The optional `models` group and what it brings. Skipped even when installed, so local and CI type checks agree.
+module = ["sentence_transformers", "sentence_transformers.*", "torch", "torch.*", "huggingface_hub", "huggingface_hub.*"]
+ignore_missing_imports = true
+follow_imports = "skip"
+
 [tool.pytest.ini_options]
 # A hung server or connection fails the test instead of stalling the run (pytest-timeout).
 timeout = 120
+# Tests that need the real models run only when asked for: `-m llm` on the command line replaces this filter.
+addopts = ["-m", "not llm"]
 markers = [
   "integration: needs a running Postgres with pgvector",
   "llm: needs a real language model (local only, never in CI)",

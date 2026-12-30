@@ -7,7 +7,7 @@ from typing import Annotated
 
 import psycopg
 from psycopg.conninfo import conninfo_to_dict
-from pydantic import SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 from offshore_rag import __version__
@@ -29,6 +29,8 @@ class Settings(BaseSettings):
     chunkers: Annotated[list[str], NoDecode] = ["fixed_words"]
     chunkers_by_doc_type: dict[str, list[str]] = {}
     log_format: str = "console"
+    search_rerank: bool = True
+    search_candidates: int = Field(default=50, ge=1)  # taken from each of the lexical and semantic searches
 
     @field_validator("chunkers", mode="before")
     @classmethod

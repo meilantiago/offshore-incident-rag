@@ -38,7 +38,7 @@ def _fixed_rows(env: IngestEnv, url: str) -> list[tuple[Any, ...]]:
 
 
 def _reset_corpus(env: IngestEnv) -> None:
-    env.db.conn.execute("TRUNCATE chunks, pages, documents")
+    env.db.conn.execute("TRUNCATE chunks, pages, documents CASCADE")
 
 
 @pytest.mark.integration

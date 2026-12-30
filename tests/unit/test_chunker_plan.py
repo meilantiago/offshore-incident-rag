@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from offshore_rag.config import Settings
-from offshore_rag.ingestion.chunking import ChunkerConfigError, ChunkerPlan, FixedWordChunker
+from offshore_rag.ingestion.chunking import ChunkerConfigError, ChunkerPlan, FixedWordChunker, available_strategies
 from offshore_rag.ingestion.pdf import PageText
 
 
@@ -65,3 +65,8 @@ def test_fixed_words_output_ignores_doc_type_and_has_no_section() -> None:
     outputs = [chunker.chunk(pages, t) for t in ("safety_alert", "panel_report", "district_report")]
     assert outputs[0] == outputs[1] == outputs[2]
     assert all(d.section is None for d in outputs[0])
+
+
+def test_ac_003_09_available_strategies_lists_the_registry() -> None:
+    """AC-003-09: the strategies an unknown one is reported against."""
+    assert available_strategies() == ["fixed_words", "structure_aware"]
