@@ -1,0 +1,17 @@
+# https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/incident-and-investigations/sa-263-pdf.pdf#page=1
+id = "safety-alert-009"
+question = "How can oil that leaks from the packing of a pipeline pump be kept off a hot engine exhaust?"
+reviewed_by = "Tiagod"
+reviewed_at = 2026-12-30
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/incident-and-investigations/sa-263-pdf.pdf"
+sha256 = "ad1b21e4dc4ba9b3f8eaf60babefbf74e2cfe1de30c17b8b772673e720053365"
+page = 1
+text = "Operators might consider installing a barrier between gas driven engines and pipeline pump units to avoid any fluid from contacting the engine or exhaust of engine."
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/incident-and-investigations/sa-263-pdf.pdf"
+sha256 = "ad1b21e4dc4ba9b3f8eaf60babefbf74e2cfe1de30c17b8b772673e720053365"
+page = 1
+text = "Pipeline packing/plunging inspection covers should always be secured as suggested by the manufacturer."

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable, Iterator, Sequence
-from contextlib import contextmanager
+from contextlib import AbstractContextManager, contextmanager
 from dataclasses import asdict, dataclass
 
 import structlog
@@ -18,6 +18,8 @@ from offshore_rag.retrieval.models import Embedder, EmbeddingModelSpec, Reranker
 from offshore_rag.retrieval.store import Coverage, EmbeddingConfig, RetrievalStore, StoredChunk, current_config
 
 RRF_CONSTANT = 60  # ADR-0005
+
+Timed = Callable[[str], AbstractContextManager[None]]  # measures the stage with this name
 
 log = structlog.get_logger()
 
@@ -59,6 +61,24 @@ class SearchRequest:
 class FusedChunk:
     chunk_id: int
     found_by: tuple[str, ...]  # "lexical", "semantic" or both
+
+
+@dataclass(frozen=True)
+class Candidates:
+    """What both searches found for a query, and the best of their fusion."""
+
+    query: str
+    query_truncated: bool  # it was over the input limit of the embedding model
+    lexical: list[int]  # chunk ids, best first
+    semantic: list[int]
+    fused: list[FusedChunk]
+    chunks: list[StoredChunk]  # those of `fused`, in the same order
+
+
+@dataclass(frozen=True)
+class Ranking:
+    chunks: list[StoredChunk]  # the final order, not cut to the limit of the request
+    scores: list[RerankScore] | None  # in the order of the candidates; None when reranking is off
 
 
 @dataclass(frozen=True)
@@ -116,6 +136,30 @@ def fuse(lexical: Sequence[int], semantic: Sequence[int]) -> list[FusedChunk]:
     return [FusedChunk(i, found_by[i]) for i in sorted(scores, key=lambda i: (-scores[i], i))]
 
 
+def find_candidates(store: RetrievalStore, request: SearchRequest, embedder: Embedder, timed: Timed) -> Candidates:
+    """Both rankings, their fusion and its chunks. The caller opens the snapshot and has checked the coverage."""
+    count = request.candidate_count
+    with timed("query_embedding"):
+        embedded = embedder.embed_query(request.query)
+    with timed("lexical"):
+        lexical = store.lexical_ranking(request.query, request.strategy, count)
+    with timed("semantic"):
+        semantic = store.semantic_ranking(embedded.vector, request.strategy, current_config(), count)
+    with timed("fusion"):
+        fused = fuse(lexical, semantic)[:count]
+    chunks = store.chunks([f.chunk_id for f in fused])
+    return Candidates(request.query, embedded.truncated, lexical, semantic, fused, chunks)
+
+
+def order_candidates(candidates: Candidates, reranker: Reranker | None, timed: Timed) -> Ranking:
+    """The candidates by the score of the reranking model, or in the fusion order without one. Reads no database."""
+    if reranker is None:
+        return Ranking(candidates.chunks, None)
+    with timed("reranking"):
+        scores = reranker.score(candidates.query, [c.search_text for c in candidates.chunks])
+        return Ranking(_by_score(candidates.chunks, scores), scores)
+
+
 def run_search(
     store: RetrievalStore,
     request: SearchRequest,
@@ -138,40 +182,27 @@ def run_search(
         elapsed[stage] = (clock() - stage_start) * 1000.0
 
     config = current_config()
-    count = request.candidate_count
     with store.snapshot():
         coverage = store.coverage(request.strategy, config)
-        _check_coverage(coverage, request.strategy, config)
+        check_coverage(coverage, request.strategy, config)
         with timed("model_load"):
             embedder = load_embedder(models.EMBEDDING_MODEL)
             reranker = load_reranker(models.RERANK_MODEL) if request.rerank else None
-        with timed("query_embedding"):
-            embedded = embedder.embed_query(request.query)
-        with timed("lexical"):
-            lexical = store.lexical_ranking(request.query, request.strategy, count)
-        with timed("semantic"):
-            semantic = store.semantic_ranking(embedded.vector, request.strategy, config, count)
-        with timed("fusion"):
-            fused = fuse(lexical, semantic)[:count]
-        chunks = store.chunks([f.chunk_id for f in fused])
-    scores: list[RerankScore] | None = None
-    if reranker is not None:
-        with timed("reranking"):
-            scores = reranker.score(request.query, [c.search_text for c in chunks])
-            chunks = _by_score(chunks, scores)
+        candidates = find_candidates(store, request, embedder, timed)
+    ranking = order_candidates(candidates, reranker, timed)
 
-    found_by = {f.chunk_id: f.found_by for f in fused}
+    found_by = {f.chunk_id: f.found_by for f in candidates.fused}
     response = SearchResponse(
         query=request.query,
         strategy=request.strategy,
         reranked=reranker is not None,
         notices=_notices(
-            lexical_match=bool(lexical),
-            query_truncated=embedded.truncated,
-            scores=scores,
+            lexical_match=bool(candidates.lexical),
+            query_truncated=candidates.query_truncated,
+            scores=ranking.scores,
             coverage=coverage,
         ),
-        results=[_result(rank, c, found_by[c.id]) for rank, c in enumerate(chunks[: request.limit], start=1)],
+        results=[_result(rank, c, found_by[c.id]) for rank, c in enumerate(ranking.chunks[: request.limit], start=1)],
         durations_ms=Durations(
             model_load=elapsed["model_load"],
             query_embedding=elapsed["query_embedding"],
@@ -188,8 +219,8 @@ def run_search(
         "search.completed",
         strategy=response.strategy,
         reranked=response.reranked,
-        lexical_candidates=len(lexical),
-        semantic_candidates=len(semantic),
+        lexical_candidates=len(candidates.lexical),
+        semantic_candidates=len(candidates.semantic),
         results=len(response.results),
         chunks_without_embedding=coverage.missing_chunks,
         durations_ms={k: None if v is None else round(v, 1) for k, v in asdict(response.durations_ms).items()},
@@ -197,7 +228,8 @@ def run_search(
     return response
 
 
-def _check_coverage(coverage: Coverage, strategy: str, config: EmbeddingConfig) -> None:
+def check_coverage(coverage: Coverage, strategy: str, config: EmbeddingConfig) -> None:
+    """Raises `CoverageError` if the strategy cannot be searched at all."""
     if coverage.documents == 0:
         raise CoverageError("the corpus is empty; run `offshore-rag ingest` first")
     if coverage.chunks == 0:

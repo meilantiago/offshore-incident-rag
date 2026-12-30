@@ -1,0 +1,32 @@
+# https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//gilda-panel-report-final-12-3-21.pdf#page=7
+# https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//gilda-panel-report-final-12-3-21.pdf#page=11
+# https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//gilda-panel-report-final-12-3-21.pdf#page=16
+# https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//gilda-panel-report-final-12-3-21.pdf#page=18
+id = "panel-006"
+question = "What should a crew look up before they open a floor whose layers they do not know?"
+reviewed_by = "Tiagod"
+reviewed_at = 2026-12-30
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//gilda-panel-report-final-12-3-21.pdf"
+sha256 = "83adf44fe9c3bd0d67e788bc07d3511b631702b68c16ef6b31be631c89cbce3a"
+page = 7
+text = "Failure of the construction crew, the supervisor, and/or qualified designee to inspect the work area, or to review relevant engineering drawings to verify structural integrity of the flooring materials prior to starting the task."
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//gilda-panel-report-final-12-3-21.pdf"
+sha256 = "83adf44fe9c3bd0d67e788bc07d3511b631702b68c16ef6b31be631c89cbce3a"
+page = 11
+text = "the crew decided to proceed with their task, without referring to the structural drawings of the platform flooring to better understand the scope and risk of their undertaking."
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//gilda-panel-report-final-12-3-21.pdf"
+sha256 = "83adf44fe9c3bd0d67e788bc07d3511b631702b68c16ef6b31be631c89cbce3a"
+page = 16
+text = "Failure of the construction crew, the supervisor and/or qualified designee to inspect the work area, or to review relevant engineering drawings to verify structural integrity of the flooring materials prior to starting the task."
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//gilda-panel-report-final-12-3-21.pdf"
+sha256 = "83adf44fe9c3bd0d67e788bc07d3511b631702b68c16ef6b31be631c89cbce3a"
+page = 18
+text = "Operators consult relevant drawings during the planning phase of any task to help understand any risk associated with the intended task or project."

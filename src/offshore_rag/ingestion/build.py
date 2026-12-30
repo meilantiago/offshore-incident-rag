@@ -9,7 +9,7 @@ from urllib.parse import urljoin
 
 import structlog
 
-from offshore_rag.ingestion.http import PoliteClient
+from offshore_rag.ingestion.http import FetchError, PoliteClient
 from offshore_rag.ingestion.listings import (
     ListingLink,
     parse_district_listing,
@@ -26,6 +26,7 @@ SAFETY_ALERTS_PATH = "/guidance-and-regulations/guidance/safety-alerts-program"
 PANEL_PATH = "/what-we-do/incident-investigations/panel-investigation-reports"
 DISTRICT_PATH = "/what-we-do/incident-investigations/district-investigation-reports"
 MAX_PAGES = 500
+NOT_FOUND = ("http_404", "http_410")  # the site says that the page does not exist
 
 
 class ManifestBuildError(Exception):
@@ -37,8 +38,10 @@ def build_manifest(
     base_url: str,
     listings_dir: Path,
     skipped: list[str] | None = None,
+    missing: list[FetchError] | None = None,
 ) -> list[ManifestEntry]:
-    """Walk the listings. Detail pages with no PDF link are skipped and their URLs appended to `skipped`."""
+    """Walk the listings. Detail pages with no PDF link are skipped and their URLs appended to `skipped`; those that do
+    not exist are skipped too, and appended to `missing`. Any other `FetchError`, or one of a listing page, propagates."""
     base = base_url.rstrip("/")
     listings_dir.mkdir(parents=True, exist_ok=True)
 
@@ -64,19 +67,29 @@ def build_manifest(
     ) -> None:
         found = 0
         details: dict[str, str] = {}
-        no_pdf: set[str] = set()
+        left_out: set[str] = set()
         for page in range(MAX_PAGES):
             rows = parse_listing(fetch_html(f"{base}{path}?page={page}"))
             if not rows:
                 break
             for row in rows:
                 detail_url = _resolve(base, row.href)
-                if detail_url in no_pdf:
+                if detail_url in left_out:
                     continue
                 if detail_url not in details:
-                    href = parse_detail(fetch_html(detail_url))
+                    try:
+                        html = fetch_html(detail_url)
+                    except FetchError as e:
+                        if e.reason not in NOT_FOUND:
+                            raise
+                        left_out.add(detail_url)
+                        log.warning("detail page not found, skipped", listing=name, url=detail_url, reason=e.reason)
+                        if missing is not None:
+                            missing.append(e)
+                        continue
+                    href = parse_detail(html)
                     if href is None:
-                        no_pdf.add(detail_url)
+                        left_out.add(detail_url)
                         log.warning("detail page without a PDF link, skipped", listing=name, url=detail_url)
                         if skipped is not None:
                             skipped.append(detail_url)

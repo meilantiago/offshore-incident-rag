@@ -1,0 +1,18 @@
+# https://www.bsee.gov/sites/bsee.gov/files/ac25-18july2021-exonmobil.pdf#page=2
+# https://www.bsee.gov/sites/bsee.gov/files/ac25-18july2021-exonmobil.pdf#page=3
+id = "district-009"
+question = "Can a mooring chain link break in service because it was badly heat treated when it was made?"
+reviewed_by = "Tiagod"
+reviewed_at = 2026-12-30
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/ac25-18july2021-exonmobil.pdf"
+sha256 = "5eaef6b4225695724e3ff54d37defec0490d748fec4d233d3dee758d57a0ecf6"
+page = 2
+text = "The poor link properties are most likely the result of improper heat treatment during manufacturing, which resulted in low inherent toughness and increased susceptibility to hydrogen embrittlement."
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/ac25-18july2021-exonmobil.pdf"
+sha256 = "5eaef6b4225695724e3ff54d37defec0490d748fec4d233d3dee758d57a0ecf6"
+page = 3
+text = "The high hardness of the link made it susceptible to hydrogen embrittlement and was likely the result of improper heat treatment."

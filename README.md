@@ -96,7 +96,63 @@ Two settings, in the environment or in `.env`:
 | `SEARCH_RERANK` | `true` | Reorder the fused candidates with the cross-encoder. `false` leaves the order of the fusion. |
 | `SEARCH_CANDIDATES` | `50` | How many candidates each of the two searches contributes before the fusion (at least 1). |
 
-How good the results are has not been measured yet: that needs an evaluation set, which comes in a later spec.
+How good the results are is measured in the next section.
+
+## Evaluation of the search
+
+`eval retrieval` measures `search` on the golden set: questions with the passages of the reports that answer them, reviewed by a person. It compares the `fixed_words` and `structure_aware` strategies on the same questions. The method is in [ADR-0006](docs/adr/0006-retrieval-evaluation-method.md).
+
+```bash
+offshore-rag pin-manifest             # record in the corpus manifest the content hash of each stored document
+offshore-rag eval check               # are the golden items well formed, and are their passages in the stored corpus?
+offshore-rag eval check eval/candidates
+offshore-rag eval retrieval           # measure, print a summary and write a report
+```
+
+Run them from the root of the repository. They use these files:
+
+| Path | Content |
+|---|---|
+| `eval/golden/` | The golden set, one TOML file per question. A person reviews every item. |
+| `eval/candidates/` | Proposed questions, waiting for that review. The evaluation never uses them. |
+| `eval/thresholds.toml` | The significance level of the comparison, and the quality threshold, set by a person. |
+| `eval/reports/` | The reports that support the figures of this README. |
+| `corpus/manifest.jsonl` | The documents that the corpus should have. The report lists the ones that are not stored. |
+
+`eval retrieval` needs the models, and embeddings for every chunk of both strategies. It uses `SEARCH_RERANK` and `SEARCH_CANDIDATES` as `search` does. Each run writes a new `data/reports/retrieval-eval-<UTC timestamp>.json` with:
+
+- recall@5, recall@10, MRR@10 and recall at equal text (the first 2,500 words of results), each with its 95% bootstrap interval;
+- the difference between the strategies, with an exact paired test;
+- the search stage and the cause of each passage that was not found;
+- what was measured: golden set, corpus, models, settings and commit.
+
+| Command | 0 | 3 | 1 |
+|---|---|---|---|
+| `pin-manifest` | every entry has the hash of its stored document | some entries are not stored or have another hash | fatal, and the manifest is not changed |
+| `eval check` | every item matches the corpus | some items do not match, each listed with its cause | fatal |
+| `eval retrieval` | complete report | report without the items that no longer match | fatal, and no report is written |
+
+A quality threshold that is not reached does not change the exit code.
+
+### Measured results
+
+Measured on 2026-12-30: 50 reviewed questions (20 on district reports, 15 on panel reports, 15 on Safety Alerts) over 1,225 stored documents, with the default settings. Means over the questions, with their 95% interval:
+
+| Metric | `fixed_words` (default) | `structure_aware` |
+|---|---|---|
+| recall@5 | 0.749 [0.640, 0.849] | 0.688 [0.575, 0.791] |
+| recall@10 | 0.832 [0.739, 0.915] | 0.734 [0.625, 0.835] |
+| MRR@10 | 0.698 [0.593, 0.799] | 0.634 [0.522, 0.745] |
+| recall at equal text (2,500 words) | 0.832 [0.739, 0.915] | 0.786 [0.689, 0.873] |
+
+- recall@k is the share of the listed passages of a question that are in the first k results. Several passages can give the same fact, so it is not the share of questions answered.
+- The evaluation did not show a difference between the strategies in recall at equal text, the metric that decides the comparison: -0.046 [-0.140, +0.046], p = 0.357. That does not mean that they are equal: with 50 questions only a large difference can be shown. In recall@10 a difference was not shown either: -0.098 [-0.202, -0.001], p = 0.066. The interval leaves zero out, but the test is what decides.
+- The quality threshold is a recall@10 of 0.736 for `fixed_words`. It is the lower bound of the [first measurement](eval/reports/retrieval-eval-20261230T175358.452285Z.json), 0.737, rounded down, so reaching it now proves nothing: it is there to compare later runs.
+- One question was replaced after the first measurement and its passages were corrected once more, because the lists were not complete. The means and their intervals changed by less than 0.01, and no conclusion changed.
+- The questions were drafted by an agent from a random sample of the documents and accepted by a person. They ask for facts that a few passages answer. Questions that ask for every incident of a kind are not measured.
+- 22 documents of the manifest could not be downloaded, so they are not in the measured corpus. Safety Alert 363 is not in the manifest either, because its link in the BSEE listing is broken.
+
+The figures are from [`eval/reports/retrieval-eval-20261230T190415.371626Z.json`](eval/reports/retrieval-eval-20261230T190415.371626Z.json).
 
 ## Data
 

@@ -1,0 +1,11 @@
+# https://www.bsee.gov/sites/bsee.gov/files/2025-04/BSEE%20Safety%20Alert%20498%20-%20Explosion%20and%20Fire%20Incident_3APR25.pdf#page=2
+id = "safety-alert-015"
+question = "What gas detector should a crew carry while draining a test separator?"
+reviewed_by = "Tiagod"
+reviewed_at = 2026-12-30
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/2025-04/BSEE%20Safety%20Alert%20498%20-%20Explosion%20and%20Fire%20Incident_3APR25.pdf"
+sha256 = "10ecccbf4edb95ee2d19ea9c4a7177bfd463ebec911f03c2f51b8295e82fdda4"
+page = 2
+text = "Equip workers with multi-gas detectors capable of identifying a wide range of hazardous gases, not just H2S."

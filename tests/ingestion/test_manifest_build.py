@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 from tests.support.http_server import FixtureServer
-from tests.support.ingest import EXIT_OK, FIXTURES, IngestEnv, assert_exit, run_cli
+from tests.support.ingest import EXIT_FATAL, EXIT_OK, FIXTURES, IngestEnv, assert_exit, run_cli
 
 # Listing paths as published in spec.md "Data and provenance". Panel and district answer 301 on bsee.gov to the
 # `offshore-incident-investigations/` paths; the local server reproduces that redirect.
@@ -191,3 +193,52 @@ def test_ac_001_01_listing_where_every_detail_lacks_a_pdf_still_fails(http_env: 
 
     assert run.exit_code != EXIT_OK, run.describe()
     assert "safety" in run.output.lower()
+
+
+# Listed on both Safety Alert listing pages, so a second request for it would show up in the server log.
+REPEATED_DETAIL = "/safety-alerts/control-portable-electronic-device-use-to-prevent-ignition-hazards-offshore"
+
+
+@pytest.mark.parametrize("status", [404, 410])
+def test_ac_004_10_detail_page_that_does_not_exist_is_skipped_and_reported(http_env: IngestEnv, status: int) -> None:
+    """AC-004-10: a detail page answering 404 or 410 is skipped, named with its cause and requested once."""
+    serve_bsee(http_env.server)
+    http_env.server.add(REPEATED_DETAIL, "gone", content_type="text/plain", status=status)
+    base = http_env.server.base_url
+
+    run = run_cli("build-manifest")
+
+    assert_exit(run, EXIT_OK)
+    expected = {base + pdf for d, pdf in SA_DETAILS.items() if d != REPEATED_DETAIL}
+    expected |= {base + pdf for pdf in PANEL_DETAILS.values()} | {base + pdf for pdf in DISTRICT_PDFS}
+    assert {str(e["source_url"]) for e in _read_manifest(http_env)} == expected
+    assert "Skipped 1 detail page(s) that do not exist" in run.output, run.describe()
+    assert f"  - {base}{REPEATED_DETAIL} (http_{status})" in run.output, run.describe()
+    assert "without a PDF link" not in run.output, "a missing page is a different cause than a page without a PDF"
+    assert len(http_env.server.requests_for(REPEATED_DETAIL)) == 1
+
+
+@pytest.mark.parametrize("status", [403, 503])
+def test_ac_004_10_any_other_failure_of_a_detail_page_is_fatal(http_env: IngestEnv, status: int) -> None:
+    """AC-004-10: only a page that does not exist is skipped; 403, or 5xx after the retries, ends the command."""
+    serve_bsee(http_env.server)
+    http_env.server.fail(REPEATED_DETAIL, times=3, status=status)  # first attempt + HTTP_MAX_RETRIES
+
+    run = run_cli("build-manifest")
+
+    assert_exit(run, EXIT_FATAL)
+    assert f"http_{status}" in run.output, run.describe()
+    assert not http_env.manifest_path.exists()
+
+
+@pytest.mark.parametrize("listing", [SA_LISTING + "?page=1", PANEL_LISTING + "?page=0", DISTRICT_LISTING_CANONICAL])
+def test_ac_004_10_listing_page_that_does_not_exist_is_fatal(http_env: IngestEnv, listing: str) -> None:
+    """AC-004-10: a 404 of a listing page is never skipped: the manifest would silently miss documents."""
+    serve_bsee(http_env.server)
+    http_env.server.add(listing, "gone", content_type="text/plain", status=404)
+
+    run = run_cli("build-manifest")
+
+    assert_exit(run, EXIT_FATAL)
+    assert "http_404" in run.output, run.describe()
+    assert not http_env.manifest_path.exists()

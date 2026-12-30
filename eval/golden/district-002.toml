@@ -1,0 +1,23 @@
+# https://www.bsee.gov/sites/bsee.gov/files/2026-07/MC%20243-A%20W%26T%20Energy%20VI%20LLC%2009-APR-2026_0.pdf#page=3
+id = "district-002"
+question = "Why could the inspection plan of a tension leg platform miss fatigue cracks in the supports of a riser guard?"
+reviewed_by = "Tiagod"
+reviewed_at = 2026-12-30
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/2026-07/MC%20243-A%20W%26T%20Energy%20VI%20LLC%2009-APR-2026_0.pdf"
+sha256 = "e8ca0142d10dda056f12c5b725d1163c5e58d8639f8826f7bcd38b378193dcb0"
+page = 3
+text = "the operator had classified the RG as a secondary structural appurtenance and was not included as a targeted inspection location"
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/2026-07/MC%20243-A%20W%26T%20Energy%20VI%20LLC%2009-APR-2026_0.pdf"
+sha256 = "e8ca0142d10dda056f12c5b725d1163c5e58d8639f8826f7bcd38b378193dcb0"
+page = 3
+text = "Because of this, W&T did not include the RG as a targeted inspection item on the facility, which allowed the loss of structural integrity to be overlooked by W&T."
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/2026-07/MC%20243-A%20W%26T%20Energy%20VI%20LLC%2009-APR-2026_0.pdf"
+sha256 = "e8ca0142d10dda056f12c5b725d1163c5e58d8639f8826f7bcd38b378193dcb0"
+page = 3
+text = "The operator classified the RG as a secondary structural appurtenance and was not included as a targeted inspection location under the American"

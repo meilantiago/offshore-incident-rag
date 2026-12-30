@@ -75,6 +75,11 @@ class CorpusStore:
             return None
         return StoredDocument(*row)
 
+    def document_hashes(self) -> dict[str, str]:
+        """The content hash of every stored document, by source URL."""
+        rows = self._conn.execute("SELECT source_url, sha256 FROM documents").fetchall()
+        return {r[0]: r[1] for r in rows}
+
     def save_document(
         self,
         entry: ManifestEntry,

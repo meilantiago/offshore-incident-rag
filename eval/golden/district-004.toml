@@ -1,0 +1,11 @@
+# https://www.bsee.gov/sites/bsee.gov/files/reports/safety/ss-72-petroquest-05-nov-2014.pdf#page=3
+id = "district-004"
+question = "What should be allowed for when choosing the size of the relief valve on a glycol reboiler?"
+reviewed_by = "Tiagod"
+reviewed_at = 2026-12-30
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/reports/safety/ss-72-petroquest-05-nov-2014.pdf"
+sha256 = "de78f0b0e2a5e9cfb0657af092ec1269e10dfcc720715cbd262473cfa4e615e3"
+page = 3
+text = "PSV not properly sized on reboiler, not taking into account the pressure build up by a ruptured line inside the reboiler."

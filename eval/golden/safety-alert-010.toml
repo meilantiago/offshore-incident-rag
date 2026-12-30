@@ -1,0 +1,11 @@
+# https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/safety/safety-alert-no-2.pdf#page=1
+id = "safety-alert-010"
+question = "From what point of an exploration well should the returning mud be watched for gas?"
+reviewed_by = "Tiagod"
+reviewed_at = 2026-12-30
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/safety/safety-alert-no-2.pdf"
+sha256 = "4cfaa25b0d17916b5e96c2c8a8ac13a7188b56203ce82d7b1ec07acde6432ec6"
+page = 1
+text = "is recommended from the time conductor pipe is set until total depth is reached"

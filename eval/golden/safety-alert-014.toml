@@ -1,0 +1,18 @@
+# https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/safety/safety-alert-no-194.pdf#page=1
+# https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/safety/safety-alert-no-189.pdf#page=1
+id = "safety-alert-014"
+question = "Can a handrail be used to hang a come-along?"
+reviewed_by = "Tiagod"
+reviewed_at = 2026-12-30
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/safety/safety-alert-no-194.pdf"
+sha256 = "4b9b2970d09f36cd0564644db156c9c5e4244e5784fc3fea14084b49407b8573"
+page = 1
+text = "Never use the guardrail as an anchor point for lifting or supporting a load, or as an anchor point for fall protection gear."
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/safety/safety-alert-no-189.pdf"
+sha256 = "602dade8595acfeca01eec56a2b7cc64ce4e9e13d97ec0f026ad8d6fa51f736d"
+page = 1
+text = "Never use the guardrail as an anchor point for lifting/supporting a load or as an anchor point for fall protection gear."

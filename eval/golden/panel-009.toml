@@ -1,0 +1,25 @@
+# https://www.bsee.gov/sites/bsee.gov/files/reports/blowout-prevention/2008-053-pdf.pdf#page=8
+# https://www.bsee.gov/sites/bsee.gov/files/reports/blowout-prevention/2008-053-pdf.pdf#page=14
+# https://www.bsee.gov/sites/bsee.gov/files/reports/blowout-prevention/2008-053-pdf.pdf#page=16
+id = "panel-009"
+question = "Could a program that tracks casing pressure have warned the office on shore before gas broke out at the seabed?"
+reviewed_by = "Tiagod"
+reviewed_at = 2026-12-30
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/reports/blowout-prevention/2008-053-pdf.pdf"
+sha256 = "06d6e4636555eafe18db84f1519df58ab2b7cb66ab20fae53c84a2588cf24124"
+page = 8
+text = "when used correctly, the program provides immediate notification to the Apache Regulatory Department of new or increased casing pressure."
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/reports/blowout-prevention/2008-053-pdf.pdf"
+sha256 = "06d6e4636555eafe18db84f1519df58ab2b7cb66ab20fae53c84a2588cf24124"
+page = 14
+text = "The entry of the casing pressure into the Apache Casing Pressure Management Program would flag the pressure at the platform and at the Apache Lafayette office level."
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/reports/blowout-prevention/2008-053-pdf.pdf"
+sha256 = "06d6e4636555eafe18db84f1519df58ab2b7cb66ab20fae53c84a2588cf24124"
+page = 16
+text = "Had this program been used as intended, the Apache regulatory personnel would have been notified of the sustained casing pressure and could have acted accordingly."
