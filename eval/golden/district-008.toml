@@ -1,0 +1,11 @@
+# https://www.bsee.gov/sites/bsee.gov/files/gi-43ac-gom-shelf-18-aug-2021.pdf#page=2
+id = "district-008"
+question = "How can the valve that limits how far a crane boom goes up be touching its disc and still not stop the boom?"
+reviewed_by = "Tiagod"
+reviewed_at = 2026-12-30
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/gi-43ac-gom-shelf-18-aug-2021.pdf"
+sha256 = "48eeb31a0eae1d2791d00caea9a0bedc7dbd3db35edef73e319755d6b330d431"
+page = 2
+text = "the valve was not centered on the disc, indicating that the valve ran along the inner side of the disc which did not exert enough force for the valve to open."

@@ -1,9 +1,0 @@
-# https://www.bsee.gov/sites/bsee.gov/files/reports/safety/gb-426-a-shell-offshore-inc-19-feb-2014.pdf#page=2
-id = "district-005"
-question = "Is it safer to push or to pull a wrench when tightening flange bolts?"
-
-[[passages]]
-source_url = "https://www.bsee.gov/sites/bsee.gov/files/reports/safety/gb-426-a-shell-offshore-inc-19-feb-2014.pdf"
-sha256 = "7f58312a9d7d9405a8fa792de58d72db8db7eab6b784cdb8ac82737267d726dd"
-page = 2
-text = "\"Push wrenches away from you, don't pull toward you and use the boxed end wrenches\"."

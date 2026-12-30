@@ -1,9 +1,0 @@
-# https://www.bsee.gov/sites/bsee.gov/files/2023-03/bsee-panel-investigation-report-khamsin-drillship-fatality.pdf#page=28
-id = "panel-003"
-question = "How much rig floor experience should somebody have before being the safety observer on the drill floor?"
-
-[[passages]]
-source_url = "https://www.bsee.gov/sites/bsee.gov/files/2023-03/bsee-panel-investigation-report-khamsin-drillship-fatality.pdf"
-sha256 = "57b4c9bc1c41fff9e974b9ed4264803d7b480663bf23629703e7b1d2beed1cc4"
-page = 28
-text = "three months minimum experience on the rig floor and six months minimum experience in a floorhand position or higher."

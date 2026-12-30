@@ -1,9 +1,0 @@
-# https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/safety/safety-alert-no-182.pdf#page=1
-id = "safety-alert-004"
-question = "What should the restart procedure of a pipeline in a mudslide area cover after a hurricane?"
-
-[[passages]]
-source_url = "https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/safety/safety-alert-no-182.pdf"
-sha256 = "bd7934f9f7ac28cea0f3c1739f16036eef536367183c294936852231b77b0a82"
-page = 1
-text = "That operators of pipelines in mudslide-prone areas should review and, where appropriate, revise post-hurricane startup procedures to address additional steps that will be taken to ensure pipeline integrity prior to resumption of operations."

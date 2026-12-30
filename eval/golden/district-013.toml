@@ -1,0 +1,11 @@
+# https://www.bsee.gov/sites/bsee.gov/files/gc468-hess-06-sep-2018.pdf#page=2
+id = "district-013"
+question = "What can make the bolts of a sight glass on a gas compressor vessel come loose?"
+reviewed_by = "Tiagod"
+reviewed_at = 2026-12-30
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/gc468-hess-06-sep-2018.pdf"
+sha256 = "e83e5013fd5f81db2e142bc96911c3b823cbbdce8c6d0fea908a4159a9f74157"
+page = 2
+text = "This event could have occurred due to vibration or improper tightening of the bolts during installation."

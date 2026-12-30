@@ -1,9 +1,0 @@
-# https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/incident-and-investigations/sa-270-pdf.pdf#page=1
-id = "safety-alert-012"
-question = "Can you tell by looking at it whether the nut on a compressor cylinder head is corroded inside?"
-
-[[passages]]
-source_url = "https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/incident-and-investigations/sa-270-pdf.pdf"
-sha256 = "5748241f068d626af45435f01ca4769d96f7cbd213262be0a90e45a841d18222"
-page = 1
-text = "A naked eye visual inspection of the acorn nut will not reveal to what extent corrosion has occurred."

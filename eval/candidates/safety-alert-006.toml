@@ -1,9 +1,0 @@
-# https://www.bsee.gov/sites/bsee.gov/files/safety-alerts//safety-alert-384-preventing-static-discharge.pdf#page=2
-id = "safety-alert-006"
-question = "Is it enough to ground a plastic bucket with a wire when catching flammable liquids in it?"
-
-[[passages]]
-source_url = "https://www.bsee.gov/sites/bsee.gov/files/safety-alerts//safety-alert-384-preventing-static-discharge.pdf"
-sha256 = "d473a48ee7f43f965aab51fbe0c70582d91022625a72b291bf6ff69b46aed3ed"
-page = 2
-text = "Avoid bonding to a plastic bucket since there is greater difficulty in dissipating charges from a plastic container and a conductive bond wire attached to the outside of the container will not remove this charge;"

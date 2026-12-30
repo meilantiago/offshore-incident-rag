@@ -1,0 +1,11 @@
+# https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/safety/safety-alert-no-17.pdf#page=1
+id = "safety-alert-007"
+question = "What should be done with the open ends of pipes before welding near a system that is going back into service?"
+reviewed_by = "Tiagod"
+reviewed_at = 2026-12-30
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/safety/safety-alert-no-17.pdf"
+sha256 = "2048f45cad4c70b0472e6608d36689ad0eaa6e11038816a273dd021a97292f01"
+page = 1
+text = "All open piping, regardless of type, is blind flanged or plugged."

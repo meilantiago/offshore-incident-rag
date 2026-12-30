@@ -1,0 +1,24 @@
+# https://www.bsee.gov/sites/bsee.gov/files/safety-alerts//safety-alert-325-bolt-failures.pdf#page=1
+# https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/safety/sa-303.pdf#page=1
+id = "safety-alert-013"
+question = "What can make the bolts of a lower marine riser package connector break?"
+reviewed_by = "Tiagod"
+reviewed_at = 2026-12-30
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/safety-alerts//safety-alert-325-bolt-failures.pdf"
+sha256 = "a64848e5e5d7529539c5a79cea613f103973d33f2ec19303e7c0b06fbe5aae33"
+page = 1
+text = "it is suspected that the reason for this failure is that the raw material and/or heat treatment processes were not suitable for the bolts intended use."
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/safety/sa-303.pdf"
+sha256 = "d7cbcd11525a4b144feb92a3dd59e8f10375f85b50ddd5db6105a977ee956631"
+page = 1
+text = "preliminary evidence that the stress corrosion cracking caused by hydrogen embrittlement was a contributor to the incident."
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/safety/sa-303.pdf"
+sha256 = "d7cbcd11525a4b144feb92a3dd59e8f10375f85b50ddd5db6105a977ee956631"
+page = 1
+text = "It was introduced that zinc electroplating without proper baking, as per ASTM B633, was a possible cause of hydrogen embrittlement."

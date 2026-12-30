@@ -1,0 +1,18 @@
+# https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//ew-826-panel-final-12-6-21.pdf#page=7
+# https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//ew-826-panel-final-12-6-21.pdf#page=25
+id = "panel-015"
+question = "How can a fire watch warn a crew that cannot hear because of loud tools and ear protection?"
+reviewed_by = "Tiagod"
+reviewed_at = 2026-12-30
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//ew-826-panel-final-12-6-21.pdf"
+sha256 = "afeac5e333b78cc8fc88b45185d39766b704b9cf99e362b34de3d68719c2ce1a"
+page = 7
+text = "consider in-ear hearing protection, with radio hookup capability, so that construction personnel in loud environments can be alerted to dynamic situations."
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/panel-investigation//ew-826-panel-final-12-6-21.pdf"
+sha256 = "afeac5e333b78cc8fc88b45185d39766b704b9cf99e362b34de3d68719c2ce1a"
+page = 25
+text = "Also consider in-ear hearing protection with radio hookup capability so that construction personnel in loud environments can be alerted to dynamic situations."

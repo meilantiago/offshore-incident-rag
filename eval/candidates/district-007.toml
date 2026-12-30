@@ -1,9 +1,0 @@
-# https://www.bsee.gov/sites/bsee.gov/files/mp-283-wt-offshore-08-may-2021.pdf#page=2
-id = "district-007"
-question = "What should a hand truck have so that a crate does not slide off when it is pulled over a step?"
-
-[[passages]]
-source_url = "https://www.bsee.gov/sites/bsee.gov/files/mp-283-wt-offshore-08-may-2021.pdf"
-sha256 = "d4c2f2b499b268d3f7686c132f6dc8ad2adcb064e46be5205f598b42d5cda665"
-page = 2
-text = "The hand dolly was not equipped with a securing strap which could have been used to secure the load during transport."

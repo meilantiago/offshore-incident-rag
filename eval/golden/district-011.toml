@@ -1,0 +1,11 @@
+# https://www.bsee.gov/sites/bsee.gov/files/2010-report-3oct2017-arena-travel-block.pdf#page=4
+id = "district-011"
+question = "What precaution with the drill line is advised before taking the top drive off the travelling block?"
+reviewed_by = "Tiagod"
+reviewed_at = 2026-12-30
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/2010-report-3oct2017-arena-travel-block.pdf"
+sha256 = "9fd984f633b145ef99d78ea0a1fa1d48a5fe14e12df9cc2af1fedc0fb3a5e249"
+page = 4
+text = "BSEE recommends that operators consider slipping an additional wraps of drill line (above the recommended minimum amount) onto the drawworks drum"

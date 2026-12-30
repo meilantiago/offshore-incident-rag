@@ -1,0 +1,11 @@
+# https://www.bsee.gov/sites/bsee.gov/files/panel-investigation/incident-and-investigations/vr-356-bsee-panel-report.pdf#page=14
+id = "panel-011"
+question = "What should be done before pulling a drilling assembly back into the casing shoe when there is shallow gas around?"
+reviewed_by = "Tiagod"
+reviewed_at = 2026-12-30
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/panel-investigation/incident-and-investigations/vr-356-bsee-panel-report.pdf"
+sha256 = "20f5534eb7e50296a930251391435c22ac82b93c943ad8fe1f721f5f878ecb5e"
+page = 14
+text = "if and when the BHA is required to be pulled through the casing shoe, make up the TDS and start pumping prior to pulling into the shoe to eliminate the risk of swabbing."

@@ -1,0 +1,11 @@
+# https://www.bsee.gov/sites/bsee.gov/files/reports/safety/mc-736-a-murphy-exploration-15-sep-2015.pdf#page=2
+id = "district-012"
+question = "Is a water extinguisher good enough for the fire watch outside a welding habitat?"
+reviewed_by = "Tiagod"
+reviewed_at = 2026-12-30
+
+[[passages]]
+source_url = "https://www.bsee.gov/sites/bsee.gov/files/reports/safety/mc-736-a-murphy-exploration-15-sep-2015.pdf"
+sha256 = "f8ff3c05bf6a7acbbff1a70a1dcbfe9f884210d6d8a10a6c0733c57bb0a98306"
+page = 2
+text = "Firewatchers failed to use the appropriate 30# ABC fire extinguisher that is designated for hot work operations; instead, a H2O extinguisher was used."
