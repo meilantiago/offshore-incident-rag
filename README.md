@@ -148,7 +148,7 @@ Measured on 2026-12-30: 50 reviewed questions (20 on district reports, 15 on pan
 - recall@k is the share of the listed passages of a question that are in the first k results. Several passages can give the same fact, so it is not the share of questions answered.
 - The evaluation did not show a difference between the strategies in recall at equal text, the metric that decides the comparison: -0.046 [-0.140, +0.046], p = 0.357. That does not mean that they are equal: with 50 questions only a large difference can be shown. In recall@10 a difference was not shown either: -0.098 [-0.202, -0.001], p = 0.066. The interval leaves zero out, but the test is what decides.
 - The quality threshold is a recall@10 of 0.736 for `fixed_words`. It is the lower bound of the [first measurement](eval/reports/retrieval-eval-20261230T175358.452285Z.json), 0.737, rounded down, so reaching it now proves nothing: it is there to compare later runs.
-- One question was replaced after the first measurement, because its list of passages was not complete. The figures changed by less than 0.01.
+- One question was replaced after the first measurement, because its list of passages was not complete. The means and their intervals changed by less than 0.01, and no conclusion changed.
 - The questions were drafted by an agent from a random sample of the documents and accepted by a person. They ask for facts that a few passages answer. Questions that ask for every incident of a kind are not measured.
 - 22 documents of the manifest could not be downloaded, so they are not in the measured corpus. Safety Alert 363 is not in the manifest either, because its link in the BSEE listing is broken.
 
