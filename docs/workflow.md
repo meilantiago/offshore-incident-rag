@@ -96,7 +96,7 @@ The frontmatter only stores `draft`, `approved` or `superseded`. The rest is der
 | `harness-tests` | no | Tests of the harness scripts and hooks |
 | `tests` | no | `pytest tests/` (unit and integration; `llm`-marked tests are skipped in CI) |
 
-Specs add gates when they add infrastructure: the evaluation spec adds `eval-regression`, which fails when a metric drops significantly against the stored baseline.
+Specs add gates when they add infrastructure: the evaluation gate of the [roadmap](product/roadmap.md) (R4) adds `eval-regression`, which fails when a metric drops significantly against the stored baseline.
 
 Acceptance tests are never fast gates: during the build they are red on purpose. `mypy` only checks `src/`, so red tests that import modules that do not exist yet do not block a milestone that does not touch them.
 
