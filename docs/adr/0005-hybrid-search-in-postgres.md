@@ -29,7 +29,7 @@ Postgres joins the words of a plain query with AND (`plainto_tsquery`, `websearc
 - **C: like B, but two single letters stay together** ("A/C", "p.m.", "U.S."). It also separates a list number from its word ("3.Rosebud") and a slash that follows a space ("REPRESENTATIVE /SUPERVISOR").
 - D: like B, and also letters from digits ("H2S/15MIN"). "H2S" goes from 59 to 600 chunks because of text printed on every form, and half of its 50 lexical candidates change.
 
-Measured on the 5,517 `fixed_words` chunks of the local corpus. A missed word is a word of four or more letters in a chunk that a search for it does not find there.
+Measured on the 5,517 `fixed_words` chunks of the local corpus. A missed word is a whole word of four or more letters in a chunk that a search for it does not find there.
 
 | | A | B | C |
 |---|---|---|---|
@@ -38,7 +38,7 @@ Measured on the 5,517 `fixed_words` chunks of the local corpus. A missed word is
 | Chunks found for "supervisor" (1,700 contain it) | 1,138 | 1,690 | 1,700 |
 | Chunks found for "A/C" (2 contain it) | 2 | 516 | 2 |
 
-What C still misses is mostly words joined to a number ("1/2-inch", "area.1") and pieces of URLs. "and/or" is now two very common words, so it is not searched.
+What C still misses is mostly words joined to a number ("1/2-inch", "area.1") and pieces of URLs. "and/or" is now two very common words, so it is not searched. A unit with one single letter is still separated: "MCF/D" also matches chunks with a loose "d".
 
 ### Combining both rankings
 - **A: reciprocal rank fusion (RRF)**, named in the roadmap. Each chunk scores the sum of 1/(60 + rank) over the lists it is in. It needs no comparable scores.
@@ -52,7 +52,7 @@ What C still misses is mostly words joined to a number ("1/2-inch", "area.1") an
 
 ## Consequences
 - One database, no new service and no index parameters. The only new index is a GIN index for full text.
-- Rare words such as a lease number count the same as common ones in the lexical ranking. Semantic search and reranking compensate in part; spec 004 shows whether that is enough. If not, option C is the next candidate.
+- Rare words such as a lease number count the same as common ones in the lexical ranking. Semantic search and reranking compensate in part; spec 004 shows whether that is enough. If not, BM25 is the next candidate.
 - With OR, an uncovered topic can still share a common word with the corpus ("incident"). The "no words matched" notice of AC-003-08 therefore appears only when no word at all matches.
 - `embed` and `search` name the `public` schema for the vector type and operator, because integration tests run in their own schema (plan 003, *Migration 0003*).
 - Revisit the exact search if the semantic stage takes more than about 200 ms on the workstation, a figure chosen here as a trigger and not a measured limit. `search` reports that time.
