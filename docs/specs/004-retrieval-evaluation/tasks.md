@@ -151,3 +151,11 @@ Confirmed findings from `/sdd-verify`, as loose T90+ tasks. Each may carry its o
   - Done when: `python -m pytest tests/unit/test_word_stream.py tests/unit/test_matching.py tests/unit/test_structural_report_unit.py tests/ingestion/test_structural_report.py tests/evaluation/test_eval_check.py -q` green, with the tests of the structural report unchanged, and `python scripts/check.py --fast` green; on the local corpus every chunk is located and every `structure_aware` chunk begins where the previous one ends
   - Context: `plan.md#Passage matching`
   - Why: H2 followed the first version of the plan, which searched after the start of the previous chunk. Chunk 5 of `cox-wd-109-cox-a-06-apr-2022.pdf` repeats a sentence of chunk 4 and was placed inside it, so a quote that joins it to the text around it could be a false miss. It is 1 of 10,774 `structure_aware` chunks.
+
+- [ ] **T91** `build-manifest` skips a detail page that does not exist (blocks T13)
+  - AC: AC-004-10 (the full listing is the corpus measured); extends the behaviour of AC-001-01, which already skips and lists a detail page without a PDF
+  - Files: `src/offshore_rag/ingestion/build.py`, `src/offshore_rag/cli.py`, `tests/ingestion/test_manifest_build.py` (tests added, none changed)
+  - Test first: `tests/ingestion/test_manifest_build.py` — a detail page that answers 404 or 410 is skipped, named in the output with its cause, requested once, and the rest of the manifest is written; any other failure of a detail page (403, 5xx after the retries), and a 404 of a listing page, still ends the command with the fatal code and writes no manifest
+  - Done when: `python -m pytest tests/ingestion/test_manifest_build.py tests/ingestion/test_manifest_validation.py tests/unit/test_http_client.py -q` and `python scripts/check.py --fast` green
+  - Context: `plan.md#Pinned manifest` `plan.md#Real run`
+  - Why: the row of Safety Alert 363 in the BSEE listing links to a malformed address of another PDF, which answers 404. It is 1 of 619 rows and it ended the whole command. Agreed with the user on 2026-12-30.
