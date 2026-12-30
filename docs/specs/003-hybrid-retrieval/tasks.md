@@ -135,7 +135,7 @@ Confirmed findings from `/sdd-verify`, as loose T90+ tasks. Each may carry its o
   - Context: `plan.md#Search` `plan.md#Migration 0003`
   - Why: Postgres reads "galley/diner" as a file path and "fell.The" as a host, and indexes each as one word. `search "diner"` said that no chunk contains the word while its first two results showed it, and "supervisor" missed 552 chunks. Migration 0003 is edited in place: it has not been merged or applied to the user's corpus.
 
-- [ ] **T93** Separating joined words keeps abbreviations whole and reaches list items
+- [x] **T93** Separating joined words keeps abbreviations whole and reaches list items
   - AC: AC-003-05, AC-003-08
   - Files: `src/offshore_rag/db/migrations/0003_retrieval.sql`, `tests/retrieval/test_search_joined_words.py`, `tests/unit/test_migrate.py`, `tests/unit/test_retrieval_store.py`
   - Test first: `tests/retrieval/test_search_joined_words.py` — `search "A/C"` finds by lexical search the chunk with "A/C" and not one with a loose "c"; "rosebud" finds "3.Rosebud" and "supervisor" finds "REPRESENTATIVE /SUPERVISOR", without the `no_lexical_match` notice. `tests/unit/test_migrate.py` — "A/C", "p.m.", "U.S.", "L.L.C." and "M/V" stay as they are, "a.m.The" becomes "a.m The" and "fell.A" becomes "fell A"

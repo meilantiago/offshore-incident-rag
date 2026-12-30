@@ -13,10 +13,16 @@ LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
 $$;
 
 -- For full-text search only, in the index and in the query. The Postgres parser reads "galley/diner" as a file path
--- and "fell.The" as a host name, each one word. Numbers, dates and codes ("3.5", "5/8", "H2S/15MIN") do not change.
+-- and "fell.The" as a host name, each one word. Single letters stay together ("A/C", "p.m.", "U.S."), because a loose
+-- letter matches unrelated chunks. Numbers, dates and codes ("3.5", "5/8", "H2S/15MIN") do not change.
 CREATE FUNCTION split_joined_words(body text) RETURNS text
 LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
-    SELECT regexp_replace(body, '(?<=[[:alpha:]])[/.]+(?=[[:alpha:]])', ' ', 'g')
+    SELECT regexp_replace(body,
+        '(?<=[[:alpha:]]{2})[/.]+(?=[[:alpha:]])'      -- galley/diner, fell.A
+        || '|(?<=[[:alpha:]])[/.]+(?=[[:alpha:]]{2})'  -- a.m.The
+        || '|(?<=[[:digit:]])[.]+(?=[[:alpha:]]{2})'   -- 3.Rosebud
+        || '|(?<![[:alnum:]])/(?=[[:alpha:]]{2})',     -- REPRESENTATIVE /SUPERVISOR
+        ' ', 'g')
 $$;
 
 ALTER TABLE chunks ADD COLUMN search_vector tsvector

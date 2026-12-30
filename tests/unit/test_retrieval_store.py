@@ -239,6 +239,17 @@ def test_ac_003_05_joined_words_match_in_the_text_the_label_and_the_query(
     assert store.chunks(ids[:1])[0].search_text == "SLIP/TRIP/FALL"
 
 
+@pytest.mark.parametrize("query", ["A/C", "p.m.", "U.S."])
+def test_ac_003_05_an_abbreviation_matches_whole_and_not_a_loose_letter(
+    store: RetrievalStore, corpus: RetrievalEnv, query: str
+) -> None:
+    """AC-003-05: in the text and in the label."""
+    ids = corpus.add_document("a", [f"The {query} entry.", Seed("Yes.", f"9. {query}")])
+    corpus.add_document("b", ["Items a, c, m, p, s and u."])
+
+    assert sorted(store.lexical_ranking(query, FIXED, 10)) == ids
+
+
 def test_numbers_joined_by_a_slash_or_a_period_still_match_whole(store: RetrievalStore, corpus: RetrievalEnv) -> None:
     decimal, fraction, _ = corpus.add_document("a", ["At 3.5 psi.", "A 5/8 inch line.", "Items 3, 5 and 8."])
 

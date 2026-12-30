@@ -198,7 +198,17 @@ def test_ac_003_07_chunk_search_text_adds_real_labels_and_leaves_out_markers(
         ("A worker fell.The deck", "A worker fell The deck"),
         ("and so on...then", "and so on then"),
         ("caída/écart", "caída écart"),
-        # Not between two letters: left as they are.
+        ("a.m.The crew", "a.m The crew"),
+        ("fell.A worker", "fell A worker"),
+        ("3.Rosebud", "3 Rosebud"),
+        ("REPRESENTATIVE /SUPERVISOR", "REPRESENTATIVE  SUPERVISOR"),
+        # Single letters stay together: a loose letter matches unrelated chunks.
+        ("the A/C unit", "the A/C unit"),
+        ("at 5 p.m. he", "at 5 p.m. he"),
+        ("U.S. Coast Guard", "U.S. Coast Guard"),
+        ("Rosebud L.L.C.", "Rosebud L.L.C."),
+        ("the M/V Rosebud", "the M/V Rosebud"),
+        # Numbers, dates, codes and marks that join nothing: left as they are.
         ("3.5 psi", "3.5 psi"),
         ("5/8", "5/8"),
         ("10/30/2019", "10/30/2019"),
@@ -207,8 +217,8 @@ def test_ac_003_07_chunk_search_text_adds_real_labels_and_leaves_out_markers(
         ("It fell. The deck / rack", "It fell. The deck / rack"),
     ],
 )
-def test_ac_003_05_split_joined_words_separates_only_letters(postgres: PgSchema, body: str, expected: str) -> None:
-    """AC-003-05, AC-003-08: letters joined by "/" or "." are separated; numbers, dates and codes do not change."""
+def test_ac_003_05_split_joined_words_separates_only_words(postgres: PgSchema, body: str, expected: str) -> None:
+    """AC-003-05, AC-003-08: words joined by "/" or "." are separated; abbreviations, numbers, dates and codes are not."""
     migrate(postgres.conn)
     assert postgres.scalar("SELECT split_joined_words(%s)", (body,)) == expected
 
