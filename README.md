@@ -145,10 +145,11 @@ First measurement, on 2026-12-30: 50 reviewed questions (20 on district reports,
 | MRR@10 | 0.698 [0.593, 0.799] | 0.634 [0.522, 0.745] |
 | recall at equal text (2,500 words) | 0.831 [0.737, 0.912] | 0.786 [0.689, 0.873] |
 
-- The evaluation did not show a difference between the strategies in recall at equal text, the metric that decides the comparison: -0.045 [-0.140, +0.047], p = 0.377. That does not mean that they are equal: with 50 questions only a large difference can be shown.
-- The quality threshold is a recall@10 of 0.736 for `fixed_words`, and it is reached.
+- recall@k is the share of the listed passages of a question that are in the first k results. Several passages can give the same fact, so it is not the share of questions answered.
+- The evaluation did not show a difference between the strategies in recall at equal text, the metric that decides the comparison: -0.045 [-0.140, +0.047], p = 0.377. That does not mean that they are equal: with 50 questions only a large difference can be shown. In recall@10 a difference was not shown either: -0.101 [-0.205, -0.006], p = 0.056. The interval leaves zero out, but the test is what decides.
+- The quality threshold is a recall@10 of 0.736 for `fixed_words`. It is the lower bound of the first measurement, so reaching it now proves nothing: it is there to compare later runs.
 - The questions were drafted by an agent from a random sample of the documents and accepted by a person. They ask for facts that a few passages answer. Questions that ask for every incident of a kind are not measured.
-- 22 documents of the manifest could not be downloaded, so they are not in the measured corpus.
+- 22 documents of the manifest could not be downloaded, so they are not in the measured corpus. Safety Alert 363 is not in the manifest either, because its link in the BSEE listing is broken.
 
 The figures are from [`eval/reports/retrieval-eval-20261230T175358.452285Z.json`](eval/reports/retrieval-eval-20261230T175358.452285Z.json).
 

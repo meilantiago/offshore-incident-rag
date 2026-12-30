@@ -152,6 +152,14 @@ Confirmed findings from `/sdd-verify`, as loose T90+ tasks. Each may carry its o
   - Context: `plan.md#Passage matching`
   - Why: H2 followed the first version of the plan, which searched after the start of the previous chunk. Chunk 5 of `cox-wd-109-cox-a-06-apr-2022.pdf` repeats a sentence of chunk 4 and was placed inside it, so a quote that joins it to the text around it could be a false miss. It is 1 of 10,774 `structure_aware` chunks.
 
+- [ ] **T92** `panel-007` does not list every passage that answers it (medium, found by `eval-auditor`)
+  - AC: AC-004-01, AC-004-04
+  - Who: the main session drafts the replacement in `eval/candidates/`; **the user** reviews it and puts it in `eval/golden/`; the main session measures again
+  - Files: `eval/candidates/panel-007.toml`, `eval/candidates/README.md`, `eval/golden/panel-007.toml` (the user), `eval/reports/`, `README.md`
+  - Test first: none (data)
+  - Done when: `offshore-rag eval check` exits with 0 and counts 20 district, 15 panel and 15 Safety Alert questions; `offshore-rag eval retrieval` has run on the committed set, its report is in `eval/reports/`, and every figure in the README is in that report; `python scripts/check.py --all` green
+  - Why: Safety Alert 288 (`sa-288-pdf.pdf`, page 1) answers the question and is of another type, and the third passage is also on pages 21 and 23 of the report. The replacement was drafted without running `search` on it. The threshold stays at 0.736: it is not lowered.
+
 - [x] **T91** `build-manifest` skips a detail page that does not exist (blocks T13)
   - AC: AC-004-10 (the full listing is the corpus measured); extends the behaviour of AC-001-01, which already skips and lists a detail page without a PDF
   - Files: `src/offshore_rag/ingestion/build.py`, `src/offshore_rag/cli.py`, `tests/ingestion/test_manifest_build.py` (tests added, none changed)
