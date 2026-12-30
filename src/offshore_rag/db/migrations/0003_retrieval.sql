@@ -12,8 +12,15 @@ LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
     END
 $$;
 
+-- For full-text search only, in the index and in the query. The Postgres parser reads "galley/diner" as a file path
+-- and "fell.The" as a host name, each one word. Numbers, dates and codes ("3.5", "5/8", "H2S/15MIN") do not change.
+CREATE FUNCTION split_joined_words(body text) RETURNS text
+LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
+    SELECT regexp_replace(body, '(?<=[[:alpha:]])[/.]+(?=[[:alpha:]])', ' ', 'g')
+$$;
+
 ALTER TABLE chunks ADD COLUMN search_vector tsvector
-    GENERATED ALWAYS AS (to_tsvector('english', chunk_search_text(section, text))) STORED;
+    GENERATED ALWAYS AS (to_tsvector('english', split_joined_words(chunk_search_text(section, text)))) STORED;
 CREATE INDEX chunks_search_vector ON chunks USING gin (search_vector);
 
 CREATE TABLE embedding_configs (

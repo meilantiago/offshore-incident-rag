@@ -190,6 +190,29 @@ def test_ac_003_07_chunk_search_text_adds_real_labels_and_leaves_out_markers(
     assert postgres.scalar("SELECT chunk_search_text(%s, %s)", (section, "The slings parted.")) == expected
 
 
+@pytest.mark.parametrize(
+    ("body", "expected"),
+    [
+        ("the galley/diner area", "the galley diner area"),
+        ("SLIP/TRIP/FALL", "SLIP TRIP FALL"),
+        ("A worker fell.The deck", "A worker fell The deck"),
+        ("and so on...then", "and so on then"),
+        ("caída/écart", "caída écart"),
+        # Not between two letters: left as they are.
+        ("3.5 psi", "3.5 psi"),
+        ("5/8", "5/8"),
+        ("10/30/2019", "10/30/2019"),
+        ("H2S/15MIN", "H2S/15MIN"),
+        ("The slings parted.", "The slings parted."),
+        ("It fell. The deck / rack", "It fell. The deck / rack"),
+    ],
+)
+def test_ac_003_05_split_joined_words_separates_only_letters(postgres: PgSchema, body: str, expected: str) -> None:
+    """AC-003-05, AC-003-08: letters joined by "/" or "." are separated; numbers, dates and codes do not change."""
+    migrate(postgres.conn)
+    assert postgres.scalar("SELECT split_joined_words(%s)", (body,)) == expected
+
+
 def test_ac_003_02_deleting_a_chunk_deletes_its_embeddings(postgres: PgSchema) -> None:
     """AC-003-02: no embedding of a deleted chunk remains."""
     migrate(postgres.conn)

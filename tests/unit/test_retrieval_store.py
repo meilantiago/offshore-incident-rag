@@ -225,6 +225,27 @@ def test_ac_003_07_a_term_only_in_the_label_matches(store: RetrievalStore, corpu
     assert store.lexical_ranking("preamble", FIXED, 10) == []
 
 
+@pytest.mark.parametrize("query", ["trip", "fall", "trip/fall", "fall.trip"])
+def test_ac_003_05_joined_words_match_in_the_text_the_label_and_the_query(
+    store: RetrievalStore, corpus: RetrievalEnv, query: str
+) -> None:
+    """AC-003-05: words joined by "/" or "." match as separate words; the texts read back keep them joined."""
+    ids = corpus.add_document(
+        "a", ["SLIP/TRIP/FALL", "A trip.Fall protection.", Seed("Yes.", "9. TRIP/FALL"), "Trip and fall."]
+    )
+    corpus.add_document("b", ["A strip/fallow."])
+
+    assert sorted(store.lexical_ranking(query, FIXED, 10)) == ids
+    assert store.chunks(ids[:1])[0].search_text == "SLIP/TRIP/FALL"
+
+
+def test_numbers_joined_by_a_slash_or_a_period_still_match_whole(store: RetrievalStore, corpus: RetrievalEnv) -> None:
+    decimal, fraction, _ = corpus.add_document("a", ["At 3.5 psi.", "A 5/8 inch line.", "Items 3, 5 and 8."])
+
+    assert store.lexical_ranking("3.5", FIXED, 10) == [decimal]
+    assert fraction in store.lexical_ranking("5/8", FIXED, 10)
+
+
 def test_the_lexical_ranking_keeps_to_one_strategy_breaks_ties_by_id_and_is_cut(
     store: RetrievalStore, corpus: RetrievalEnv
 ) -> None:

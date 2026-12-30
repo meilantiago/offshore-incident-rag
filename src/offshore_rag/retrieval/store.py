@@ -180,12 +180,14 @@ class RetrievalStore:
     def lexical_ranking(self, query: str, strategy: str, limit: int) -> list[int]:
         """Ids of the strategy's best chunks that share at least one word with the query; ties by id.
 
-        Postgres parses the query as plain text, so nothing in it acts as an operator. Lexemes never contain spaces:
-        the replacement only turns the "all words" operators into "any word".
+        Postgres parses the query as plain text, so nothing in it acts as an operator. Words joined by "/" or "." are
+        separated as in the index. Lexemes never contain spaces: the replacement only turns the "all words" operators
+        into "any word".
         """
         rows = self._conn.execute(
             "SELECT c.id FROM chunks c CROSS JOIN "
-            "(SELECT replace(plainto_tsquery('english', %s)::text, ' & ', ' | ')::tsquery AS any_word) q "
+            "(SELECT replace(plainto_tsquery('english', split_joined_words(%s))::text, ' & ', ' | ')::tsquery "
+            "AS any_word) q "
             "WHERE c.chunker = %s AND c.search_vector @@ q.any_word "
             "ORDER BY ts_rank(c.search_vector, q.any_word) DESC, c.id LIMIT %s",
             (query, strategy, limit),
