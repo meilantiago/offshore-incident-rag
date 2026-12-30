@@ -5,6 +5,7 @@
 # It matches the 95% intervals of the report.
 level = 0.05
 
-# The quality threshold goes here: a person sets it after reading the first report on the golden set.
+# Quality threshold, set by a person on 2026-12-30 after reading the first report on the golden set.
+# It is the lower bound of the 95% interval of recall@10 (0.7367), rounded down. It does not go down to make a PR pass.
 [retrieval.fixed_words]
-# recall_at_10 =
+recall_at_10 = 0.736
