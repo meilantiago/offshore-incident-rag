@@ -110,7 +110,7 @@ The plan left these open. They change no criterion.
 ## Corpus, golden set and first report
 Loose tasks on the workstation, in this order, after H4. Each names who does it. Green gates do not show that they were done: the PR states the result of each one.
 
-- [ ] **T13** Complete the corpus and commit its manifest
+- [x] **T13** Complete the corpus and commit its manifest
   - AC: AC-004-10, AC-004-12
   - Who: the main session, after the user agrees to the download from bsee.gov
   - Context: `plan.md#Real run` `plan.md#Pinned manifest`
