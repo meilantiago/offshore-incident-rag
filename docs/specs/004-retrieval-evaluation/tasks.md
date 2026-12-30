@@ -126,7 +126,7 @@ Loose tasks on the workstation, in this order, after H4. Each names who does it.
   - Test first: none (data)
   - Done when: `offshore-rag eval check eval/candidates` exits with 0 and counts 20 district, 15 panel and 15 Safety Alert questions; every candidate has a comment with the link to its PDF page; none was drafted from `search` results or holds the name, telephone number or e-mail address of a person
 
-- [ ] **T15** Review the candidates and commit the golden set
+- [x] **T15** Review the candidates and commit the golden set
   - AC: AC-004-01, AC-004-02
   - Who: **the user**. No agent moves, copies or edits files in `eval/golden/`. The main session drafts replacements for the rejected candidates, from the next documents in the order
   - Files: `eval/golden/*.toml`
